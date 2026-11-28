@@ -7,17 +7,22 @@ class Settings(BaseSettings):
     """Cấu hình trung tâm cho CineMate Backend."""
 
     PROJECT_NAME: str = "CineMate API"
-    VERSION: str = "0.1.0"
+    VERSION: str = "1.0.0"
     API_V1_PREFIX: str = "/api/v1"
 
-    DATABASE_URL: str = "postgresql://cinemate:cinemate_dev@localhost:5432/cinemate_db"
+    # Mặc định kết nối SQLite cục bộ nếu chưa cấu hình PostgreSQL trong .env,
+    # giúp chạy nhanh ngay khi dev/test; Docker & Production dùng postgresql://...
+    DATABASE_URL: str = "sqlite:///./cinemate_local.db"
+    SEED_ON_STARTUP: bool = True
 
     JWT_SECRET_KEY: str = "dev-secret-change-in-production"
     JWT_ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 120
 
     GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-2.0-flash"
     GROQ_API_KEY: str = ""
+    GROQ_MODEL: str = "llama-3.3-70b-versatile"
     AI_CACHE_ENABLED: bool = True
     AI_MAX_INPUT_LENGTH: int = 500
 

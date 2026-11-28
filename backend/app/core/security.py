@@ -4,12 +4,10 @@ from datetime import datetime, timedelta, timezone
 from enum import StrEnum
 from typing import Any
 
+import bcrypt
 from jose import JWTError, jwt
-from passlib.context import CryptContext
 
 from app.core.config import settings
-
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 
 class UserRole(StrEnum):
@@ -21,21 +19,31 @@ class UserRole(StrEnum):
 
 
 def hash_password(password: str) -> str:
-    """Băm mật khẩu bằng bcrypt."""
-    return pwd_context.hash(password)
+    """Băm mật khẩu bằng bcrypt tương thích Python 3.13."""
+    password_bytes = password.encode("utf-8")
+    salt = bcrypt.gensalt(rounds=12)
+    return bcrypt.hashpw(password_bytes, salt).decode("utf-8")
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     """Kiểm tra mật khẩu thuần với mật khẩu đã băm."""
-    return pwd_context.verify(plain_password, hashed_password)
+    try:
+        return bcrypt.checkpw(plain_password.encode("utf-8"), hashed_password.encode("utf-8"))
+    except ValueError:
+        return False
 
 
-def create_access_token(subject: str, role: UserRole, expires_delta: timedelta | None = None) -> str:
+def create_access_token(
+    subject: str | int,
+    role: UserRole | str,
+    expires_delta: timedelta | None = None,
+) -> str:
     """Tạo JWT access token gắn user_id (sub) và role."""
+    role_value = role.value if isinstance(role, UserRole) else str(role)
     expire = datetime.now(timezone.utc) + (
         expires_delta or timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     )
-    payload: dict[str, Any] = {"sub": subject, "role": role.value, "exp": expire}
+    payload: dict[str, Any] = {"sub": str(subject), "role": role_value, "exp": expire}
     return jwt.encode(payload, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
 
 
