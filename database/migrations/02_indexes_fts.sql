@@ -1,0 +1,8 @@
+-- =============================================================================
+-- 02_indexes_fts.sql
+-- B-Tree Indexes & GIN Full-Text Search Index cho tim kiem phim va danh gia
+-- =============================================================================
+-- Se bo sung sau khi hoan tat 01_schema_tables.sql:
+-- - GIN index tren to_tsvector('simple', coalesce(title, '') || ' ' || coalesce(synopsis, ''))
+-- - B-Tree composite index tren showtimes(movie_id, start_time)
+-- - B-Tree index tren reviews(movie_id, status, created_at DESC)

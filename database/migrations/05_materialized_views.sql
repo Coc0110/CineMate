@@ -1,0 +1,7 @@
+-- =============================================================================
+-- 05_materialized_views.sql
+-- Materialized Views cho Dashboard Admin & Bao cao thong ke
+-- =============================================================================
+-- Du kien:
+-- - mv_top_movies_weekly: Top phim co luot danh gia va diem cao nhat
+-- - mv_rating_distribution: Phan bo so sao (1..5) theo tung phim
