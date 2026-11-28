@@ -47,6 +47,8 @@ android/local.properties
 *.ipa
 ios/Pods/
 
-# Database dumps
+# Database dumps & local SQLite dev DB
 *.sql.gz
 *.dump
+*.db
+*.sqlite3

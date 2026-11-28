@@ -1,9 +1,23 @@
-"""SQLAlchemy ORM Models ánh xạ từ PostgreSQL (>= 10 bảng chuẩn 3NF).
+"""Export toàn bộ 13 SQLAlchemy ORM Models cho CineMate."""
 
-Danh sách bảng dự kiến triển khai ở Sprint 1:
-- roles, users
-- genres, movies, movie_genres
-- cinemas, theaters, showtimes
-- reviews, review_votes, watchlist
-- chat_sessions, chat_messages
-"""
+from app.models.chat import ChatMessage, ChatSession
+from app.models.cinema import Cinema, Showtime, Theater
+from app.models.movie import Genre, Movie, MovieGenre, Watchlist
+from app.models.review import Review, ReviewVote
+from app.models.user import Role, User
+
+__all__ = [
+    "Role",
+    "User",
+    "Genre",
+    "Movie",
+    "MovieGenre",
+    "Watchlist",
+    "Cinema",
+    "Theater",
+    "Showtime",
+    "Review",
+    "ReviewVote",
+    "ChatSession",
+    "ChatMessage",
+]

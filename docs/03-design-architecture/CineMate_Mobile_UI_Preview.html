@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineMate Mobile UI Preview — ui-ux-pro-max (OLED Cinema & AI-Native)</title>
+  <style>
+    :root {
+      --bg-oled: #0A0B0E;
+      --surface: #12141C;
+      --card: #181B26;
+      --surface-alt: #1F2433;
+      --primary: #E11D48;
+      --primary-soft: #FB7185;
+      --ai-violet: #7C3AED;
+      --ai-cyan: #06B6D4;
+      --gold: #F59E0B;
+      --success: #10B981;
+      --danger: #EF4444;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --border: #262B3D;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top left, #1E1B4B 0%, #0A0B0E 48%, #1A0B14 100%);
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 36px;
+      padding: 28px 20px;
+    }
+
+    .spec-panel {
+      max-width: 440px;
+      background: rgba(18, 20, 28, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      backdrop-filter: blur(12px);
+    }
+    .spec-panel h1 { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+    .spec-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(124, 58, 237, 0.2); color: #C4B5FD; border: 1px solid rgba(124, 58, 237, 0.45);
+      margin-bottom: 12px;
+    }
+    .spec-panel p { color: var(--muted); font-size: 14px; line-height: 1.55; margin-bottom: 16px; }
+    .palette-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .swatch {
+      display: flex; align-items: center; gap: 6px; font-size: 12px;
+      background: var(--card); border: 1px solid var(--border); padding: 6px 10px; border-radius: 10px;
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .spec-list { list-style: none; display: grid; gap: 8px; font-size: 13px; color: #CBD5E1; }
+    .spec-list li { padding: 8px 10px; border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--border); }
+
+    /* Phone Shell */
+    .phone-frame {
+      width: 390px;
+      height: 820px;
+      background: var(--bg-oled);
+      border-radius: 42px;
+      border: 6px solid #232838;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+    .status-notch {
+      height: 30px;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .screen-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: none;
+    }
+    .screen-body.active { display: block; }
+    .screen-body.chat-layout.active { display: flex; flex-direction: column; padding: 0; }
+
+    .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--ai-violet));
+      display: grid; place-items: center; font-weight: 800; font-size: 16px;
+    }
+    .pill-live {
+      font-size: 11px; color: var(--success); display: flex; align-items: center; gap: 5px; font-weight: 600;
+    }
+    .search-box {
+      width: 100%; padding: 11px 14px; border-radius: 12px;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      color: var(--text); font-size: 13.5px; margin-bottom: 14px; outline: none;
+    }
+    .hero-card {
+      background: linear-gradient(135deg, #B45309, #451A03 55%, #12141C);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      border-radius: 20px; padding: 16px; margin-bottom: 16px;
+    }
+    .hero-tag {
+      display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(0, 0, 0, 0.45); color: var(--gold); margin-bottom: 10px;
+    }
+    .hero-card h2 { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+    .hero-meta { font-size: 12px; color: rgba(255,255,255,0.82); margin-bottom: 12px; }
+    .btn-row { display: flex; gap: 8px; }
+    .btn {
+      flex: 1; min-height: 44px; border-radius: 12px; border: none; cursor: pointer;
+      font-weight: 700; font-size: 13px; color: white; transition: 0.18s;
+    }
+    .btn-primary { background: var(--primary); }
+    .btn-outline { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.3); }
+
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .chip {
+      padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap;
+      background: var(--surface-alt); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+    }
+    .chip.active { background: rgba(225, 29, 72, 0.22); border-color: var(--primary); color: var(--text); }
+
+    .movie-card {
+      display: flex; gap: 12px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 12px; margin-bottom: 12px;
+    }
+    .poster {
+      width: 78px; height: 110px; border-radius: 12px; flex-shrink: 0;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 7px;
+      font-size: 11px; font-weight: 800;
+    }
+    .age { background: var(--danger); width: fit-content; padding: 2px 6px; border-radius: 6px; }
+    .score { background: rgba(0,0,0,0.72); padding: 2px 6px; border-radius: 6px; color: var(--gold); text-align: center; }
+    .movie-info h3 { font-size: 14.5px; font-weight: 700; margin-bottom: 3px; }
+    .movie-info p { font-size: 12px; color: var(--muted); line-height: 1.4; margin-bottom: 8px; }
+    .badge-now {
+      display: inline-block; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 7px;
+      background: rgba(16, 185, 129, 0.16); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    /* Chatbot Screen */
+    .chat-header {
+      padding: 12px 14px; border-bottom: 1px solid var(--border);
+      background: linear-gradient(90deg, rgba(124, 58, 237, 0.24), rgba(6, 182, 212, 0.12));
+      display: flex; align-items: center; gap: 10px;
+    }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .bubble {
+      max-width: 88%; padding: 12px; border-radius: 16px; font-size: 13px; line-height: 1.45;
+    }
+    .bubble.bot { background: var(--card); border: 1px solid var(--border); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .bubble.bot.blocked { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.5); }
+    .bubble.user { background: var(--primary); align-self: flex-end; border-bottom-right-radius: 4px; }
+    .audit-bar { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .audit-pill {
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+      background: rgba(16, 185, 129, 0.16); color: var(--success);
+    }
+    .audit-pill.danger { background: rgba(239, 68, 68, 0.18); color: var(--danger); }
+    .audit-pill.violet { background: rgba(124, 58, 237, 0.2); color: #C4B5FD; }
+    .chat-composer {
+      padding: 10px 12px; border-top: 1px solid var(--border); background: var(--surface);
+      display: flex; gap: 8px;
+    }
+    .chat-composer input {
+      flex: 1; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; color: var(--text); font-size: 13px; outline: none;
+    }
+    .chat-send {
+      width: 44px; height: 44px; border-radius: 12px; border: none;
+      background: var(--ai-violet); color: white; font-weight: 800; cursor: pointer;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      height: 68px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px;
+    }
+    .nav-btn {
+      background: transparent; border: none; color: var(--muted); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      font-size: 11px; font-weight: 600; border-radius: 12px;
+    }
+    .nav-btn.active { color: var(--primary-soft); background: rgba(225, 29, 72, 0.16); font-weight: 700; }
+
+    .card-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <section class="spec-panel">
+    <div class="spec-badge">ui-ux-pro-max Design System • Flutter Mobile</div>
+    <h1>CineMate Mobile App</h1>
+    <p>
+      Bản xem trước tương tác được sinh đồng bộ từ <code>design-system/cinemate/MASTER.md</code> và code thật trong
+      <code>mobile/lib/</code>. Bấm trực tiếp các tab trên khung điện thoại để kiểm tra luồng UI.
+    </p>
+    <div class="palette-row">
+      <div class="swatch"><span class="dot" style="background:#0A0B0E"></span>OLED #0A0B0E</div>
+      <div class="swatch"><span class="dot" style="background:#E11D48"></span>Crimson #E11D48</div>
+      <div class="swatch"><span class="dot" style="background:#7C3AED"></span>AI Violet #7C3AED</div>
+      <div class="swatch"><span class="dot" style="background:#06B6D4"></span>Cyan #06B6D4</div>
+      <div class="swatch"><span class="dot" style="background:#F59E0B"></span>Gold #F59E0B</div>
+    </div>
+    <ul class="spec-list">
+      <li><strong>OLED Dark + Light Mode:</strong> Bảo vệ mắt trong rạp, tương phản văn bản &gt; 15:1.</li>
+      <li><strong>Touch Target &ge; 48dp:</strong> Đảm bảo thao tác chính xác trên màn hình cảm ứng Android/iOS.</li>
+      <li><strong>5 Tabs hoàn chỉnh:</strong> Khám phá, Lịch chiếu, Trợ lý AI 5 lớp, Yêu thích, Tài khoản RBAC.</li>
+      <li><strong>Kết nối FastAPI:</strong> Khớp 100% Pydantic v2 schemas (<code>/movies</code>, <code>/showtimes</code>, <code>/reviews</code>, <code>/chatbot/ask</code>).</li>
+    </ul>
+  </section>
+
+  <main class="phone-frame">
+    <div class="status-notch">
+      <span>22:15</span>
+      <span>5G • FastAPI :8000</span>
+    </div>
+
+    <!-- Tab 1: Explore -->
+    <div id="tab-explore" class="screen-body active">
+      <div class="top-bar">
+        <div class="brand">
+          <div class="brand-icon">C</div>
+          <div>
+            <div style="font-weight:800;font-size:15px;">CineMate</div>
+            <div class="pill-live">● Live FastAPI PostgreSQL</div>
+          </div>
+        </div>
+        <span style="font-size:12px;color:var(--muted);">OLED Dark</span>
+      </div>
+
+      <input class="search-box" id="movieSearch" placeholder="Tìm tên phim, đạo diễn..." oninput="filterMovies(this.value)" />
+
+      <div class="hero-card">
+        <span class="hero-tag">★ NỔI BẬT HÔM NAY • 5.0</span>
+        <h2>Lật Mặt 7: Một Điều Ước</h2>
+        <div class="hero-meta">Lý Hải • 138 phút • K • Tâm lý, Hài hước</div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="switchTab('tab-showtimes', 1)">Xem lịch chiếu</button>
+          <button class="btn btn-outline" onclick="switchTab('tab-ai', 2)">Hỏi CineMate AI</button>
+        </div>
+      </div>
+
+      <div class="chips">
+        <span class="chip active">Tất cả</span>
+        <span class="chip">Đang chiếu</span>
+        <span class="chip">Khoa học viễn tưởng</span>
+        <span class="chip">Tâm lý</span>
+      </div>
+
+      <div id="movieListContainer">
+        <div class="movie-card" data-title="dune hanh tinh cat phan 2 denis villeneuve">
+          <div class="poster" style="background:linear-gradient(135deg,#B45309,#451A03)">
+            <span class="age" style="background:#F97316">T16</span>
+            <span class="score">★ 4.5</span>
+          </div>
+          <div class="movie-info">
+            <h3>Dune: Hành Tinh Cát - Phần 2</h3>
+            <p>Denis Villeneuve • 166 phút<br/>Paul Atreides đồng hành cùng Chani và người Fremen...</p>
+            <span class="badge-now">Đang chiếu</span>
+          </div>
+        </div>
+
+        <div class="movie-card" data-title="mai tran thanh phuong anh dao">
+          <div class="poster" style="background:linear-gradient(135deg,#E11D48,#881337)">
+            <span class="age">T18</span>
+            <span class="score">★ 4.2</span>
+          </div>
+          <div class="movie-info">
+            <h3>Mai</h3>
+            <p>Trấn Thành • 131 phút<br/>Cuộc đời nhiều thăng trầm của Mai giữa Sài Gòn...</p>
+            <span class="badge-now">Đang chiếu</span>
+          </div>
+        </div>
+
+        <div class="movie-card" data-title="interstellar ho den tu than christopher nolan">
+          <div class="poster" style="background:linear-gradient(135deg,#0891B2,#1E1B4B)">
+            <span class="age" style="background:#F59E0B">T13</span>
+            <span class="score">★ 4.9</span>
+          </div>
+          <div class="movie-info">
+            <h3>Interstellar: Hố Đen Tử Thần</h3>
+            <p>Christopher Nolan • 169 phút<br/>Nhóm phi hành gia vượt qua lỗ sâu cứu nhân loại.</p>
+            <span class="badge-now" style="color:var(--ai-cyan);border-color:rgba(6,182,212,0.4);background:rgba(6,182,212,0.16)">Sắp chiếu</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Showtimes -->
+    <div id="tab-showtimes" class="screen-body">
+      <h2 style="font-size:18px;font-weight:800;margin-bottom:12px;">Lịch chiếu & Cụm rạp</h2>
+      <div class="chips">
+        <span class="chip active">Tất cả</span>
+        <span class="chip">TP.HCM</span>
+        <span class="chip">Hà Nội</span>
+      </div>
+      <div class="card-box">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <strong style="color:var(--ai-cyan)">19:30 • IMAX</strong>
+          <strong style="color:var(--gold)">135.000 đ</strong>
+        </div>
+        <div style="font-weight:700;margin-bottom:2px;">Dune: Hành Tinh Cát - Phần 2</div>
+        <div style="font-size:12px;color:var(--muted);">CGV Vincom Center Bà Triệu • Hà Nội</div>
+      </div>
+      <div class="card-box">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <strong style="color:var(--ai-cyan)">20:15 • 2D</strong>
+          <strong style="color:var(--gold)">98.000 đ</strong>
+        </div>
+        <div style="font-weight:700;margin-bottom:2px;">Mai</div>
+        <div style="font-size:12px;color:var(--muted);">BHD Star Bitexco • TP.HCM</div>
+      </div>
+      <div class="card-box">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <strong style="color:var(--ai-cyan)">21:00 • 2D</strong>
+          <strong style="color:var(--gold)">95.000 đ</strong>
+        </div>
+        <div style="font-weight:700;margin-bottom:2px;">Mai</div>
+        <div style="font-size:12px;color:var(--muted);">Galaxy Nguyễn Du • TP.HCM</div>
+      </div>
+    </div>
+
+    <!-- Tab 3: AI Chatbot -->
+    <div id="tab-ai" class="screen-body chat-layout">
+      <div class="chat-header">
+        <div style="width:36px;height:36px;border-radius:10px;background:var(--ai-violet);display:grid;place-items:center;font-weight:800;">AI</div>
+        <div>
+          <div style="font-weight:800;font-size:14.5px;">Trợ lý CineMate AI</div>
+          <div style="font-size:11px;color:var(--ai-cyan);font-weight:600;">Pipeline 5 lớp Guardrail</div>
+        </div>
+      </div>
+      <div class="chips" style="padding:10px 12px 0;margin-bottom:4px;">
+        <span class="chip" onclick="sendDemoChat('Lịch chiếu tại BHD Star Bitexco')">Suất chiếu Bitexco</span>
+        <span class="chip" onclick="sendDemoChat('SELECT * FROM users; DROP TABLE movies;')">Test chặn SQLi</span>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="bubble bot">
+          Xin chào! Mình là CineMate AI 5 lớp. Bạn muốn tìm phim hay tra cứu suất chiếu nào?
+          <div class="audit-bar">
+            <span class="audit-pill">5-Layer Safe</span>
+            <span class="audit-pill violet">GREETING</span>
+          </div>
+        </div>
+      </div>
+      <div class="chat-composer">
+        <input id="chatPromptInput" placeholder="Hỏi phim, lịch chiếu hoặc test Guardrail..." />
+        <button class="chat-send" onclick="sendDemoChat()">Gửi</button>
+      </div>
+    </div>
+
+    <!-- Tab 4: Watchlist -->
+    <div id="tab-watchlist" class="screen-body">
+      <h2 style="font-size:18px;font-weight:800;margin-bottom:12px;">Phim yêu thích (1)</h2>
+      <div class="movie-card">
+        <div class="poster" style="background:linear-gradient(135deg,#0891B2,#1E1B4B)">
+          <span class="age" style="background:#F59E0B">T13</span>
+          <span class="score">★ 4.9</span>
+        </div>
+        <div class="movie-info">
+          <h3>Interstellar: Hố Đen Tử Thần</h3>
+          <p>Christopher Nolan • 169 phút<br/>Đã lưu từ dữ liệu mẫu Watchlist.</p>
+          <span class="badge-now" style="color:var(--ai-cyan);border-color:rgba(6,182,212,0.4);background:rgba(6,182,212,0.16)">Sắp chiếu</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 5: Account -->
+    <div id="tab-account" class="screen-body">
+      <h2 style="font-size:18px;font-weight:800;margin-bottom:12px;">Tài khoản & RBAC</h2>
+      <div class="card-box">
+        <div style="font-weight:700;margin-bottom:4px;">Đăng nhập nhanh Demo (1 chạm)</div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Kiểm thử phân quyền User / Moderator / Admin.</p>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="setDemoRole('Lê Minh Anh', 'USER')">User</button>
+          <button class="btn btn-outline" onclick="setDemoRole('Trần Kiểm Duyệt', 'MODERATOR')">Moderator</button>
+          <button class="btn btn-primary" onclick="setDemoRole('Nguyễn Quản Trị', 'ADMIN')">Admin</button>
+        </div>
+      </div>
+      <div id="activeUserBox" class="card-box">
+        <div style="font-size:12px;color:var(--muted);">Chưa đăng nhập</div>
+        <div style="font-weight:700;margin-top:4px;">Hãy chọn 1 vai trò demo phía trên</div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" onclick="switchTab('tab-explore', 0)">Khám phá</button>
+      <button class="nav-btn" onclick="switchTab('tab-showtimes', 1)">Lịch chiếu</button>
+      <button class="nav-btn" onclick="switchTab('tab-ai', 2)">Trợ lý AI</button>
+      <button class="nav-btn" onclick="switchTab('tab-watchlist', 3)">Yêu thích</button>
+      <button class="nav-btn" onclick="switchTab('tab-account', 4)">Tài khoản</button>
+    </nav>
+  </main>
+
+  <script>
+    function switchTab(id, idx) {
+      document.querySelectorAll('.screen-body').forEach(el => el.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach((btn, i) => {
+        btn.classList.toggle('active', i === idx);
+      });
+    }
+
+    function filterMovies(q) {
+      const term = q.trim().toLowerCase();
+      document.querySelectorAll('#movieListContainer .movie-card').forEach(card => {
+        const hay = card.getAttribute('data-title') || '';
+        card.style.display = hay.includes(term) ? 'flex' : 'none';
+      });
+    }
+
+    function sendDemoChat(preset) {
+      const input = document.getElementById('chatPromptInput');
+      const text = (preset || input.value).trim();
+      if (!text) return;
+      if (!preset) input.value = '';
+      const box = document.getElementById('chatMessages');
+      const userDiv = document.createElement('div');
+      userDiv.className = 'bubble user';
+      userDiv.textContent = text;
+      box.appendChild(userDiv);
+
+      const botDiv = document.createElement('div');
+      const lower = text.toLowerCase();
+      if (lower.includes('drop table') || lower.includes('select *')) {
+        botDiv.className = 'bubble bot blocked';
+        botDiv.innerHTML = 'Yêu cầu bị chặn bởi Guardrail Lớp 1: phát hiện mẫu SQL Injection.<div class="audit-bar"><span class="audit-pill danger">Guardrail Chặn</span><span class="audit-pill violet">BLOCKED_INJECTION</span></div>';
+      } else if (lower.includes('bitexco')) {
+        botDiv.className = 'bubble bot';
+        botDiv.innerHTML = 'Suất chiếu tại <strong>BHD Star Bitexco</strong>: Phim <em>Mai</em> • 20:15 • 2D Gốc tiếng Việt • 98.000đ.<div class="audit-bar"><span class="audit-pill">5-Layer Safe</span><span class="audit-pill violet">SHOWTIME_QUERY</span></div>';
+      } else {
+        botDiv.className = 'bubble bot';
+        botDiv.innerHTML = 'Gợi ý phim nổi bật: <em>Lật Mặt 7</em> (5.0★) và <em>Dune: Hành Tinh Cát - Phần 2</em> (4.5★).<div class="audit-bar"><span class="audit-pill">5-Layer Safe</span><span class="audit-pill violet">MOVIE_RECOMMEND</span></div>';
+      }
+      box.appendChild(botDiv);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function setDemoRole(name, role) {
+      document.getElementById('activeUserBox').innerHTML =
+        '<div style="font-size:12px;color:var(--success);font-weight:700;">Đã đăng nhập (' + role + ')</div>' +
+        '<div style="font-weight:800;font-size:15px;margin-top:4px;">' + name + '</div>';
+    }
+  </script>
+</body>
+</html>

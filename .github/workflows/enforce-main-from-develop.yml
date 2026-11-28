@@ -1,0 +1,24 @@
+name: Enforce Main PR Source Branch
+
+on:
+  pull_request:
+    branches:
+      - main
+    types: [opened, reopened, synchronize, edited]
+
+jobs:
+  enforce-source-branch:
+    name: Verify source branch is develop
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check PR source branch
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          echo "PR source branch: $HEAD_REF -> target branch: $BASE_REF"
+          if [ "$HEAD_REF" != "develop" ]; then
+            echo "::error::Khong duoc phep merge truc tiep tu '$HEAD_REF' vao '$BASE_REF'. Chi cho phep PR tu nhanh 'develop' vao 'main'!"
+            exit 1
+          fi
+          echo "Hop le: PR duoc tao tu nhanh develop vao main."
