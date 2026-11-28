@@ -1,0 +1,6 @@
+-- =============================================================================
+-- 03_triggers.sql
+-- Triggers tu dong cap nhat avg_rating va review_count tren bang movies
+-- =============================================================================
+-- Se trien khai trigger AFTER INSERT OR UPDATE OR DELETE ON reviews
+-- de dam bao diem trung binh va so luot danh gia luon dong bo theo thoi gian thuc.

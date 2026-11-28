@@ -1,0 +1,19 @@
+-- =============================================================================
+-- 01_schema_tables.sql
+-- CineMate PostgreSQL 16 Schema (>= 10 bang chuan 3NF)
+-- Dung cho mon Co so du lieu nang cao & Quan ly du an CNTT
+-- =============================================================================
+-- Danh sach bang se trien khai chi tiet trong buoc thiet ke ERD (Sprint 0/1):
+--   1. roles            (user, moderator, admin)
+--   2. users            (thong tin tai khoan, mat khau bcrypt, role_id)
+--   3. genres           (the loai phim)
+--   4. movies           (thong tin phim, avg_rating, review_count)
+--   5. movie_genres     (quan he N-N giua movies va genres)
+--   6. cinemas          (cum rap chieu phim)
+--   7. theaters         (phong chieu thuoc cum rap)
+--   8. showtimes        (suat chieu theo phim, phong, gio chieu, gia ve)
+--   9. reviews          (bai danh gia, rating 1-5, trang thai kiem duyet)
+--  10. review_votes     (luot huu ich / thich cua danh gia)
+--  11. watchlist        (danh sach phim muon xem cua nguoi dung)
+--  12. chat_sessions    (phien hoi thoai voi Chatbot AI)
+--  13. chat_messages    (lich su tin nhan, intent, provider, guardrail status)

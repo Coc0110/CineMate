@@ -1,0 +1,6 @@
+-- =============================================================================
+-- 04_procedures_transactions.sql
+-- Stored Procedures & ACID Transactions (dang review chong spam, thong ke)
+-- =============================================================================
+-- Se trien khai PROCEDURE / FUNCTION kiem tra dieu kien hop le, tranh trung lap
+-- va dam bao tinh toan ven giao dich (COMMIT / ROLLBACK).

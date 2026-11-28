@@ -1,0 +1,27 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cinemate_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cinemate
+      POSTGRES_PASSWORD: cinemate_dev
+      POSTGRES_DB: cinemate_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - cinemate_pgdata:/var/lib/postgresql/data
+      - ./database/migrations/01_schema_tables.sql:/docker-entrypoint-initdb.d/01_schema_tables.sql:ro
+      - ./database/migrations/02_indexes_fts.sql:/docker-entrypoint-initdb.d/02_indexes_fts.sql:ro
+      - ./database/migrations/03_triggers.sql:/docker-entrypoint-initdb.d/03_triggers.sql:ro
+      - ./database/migrations/04_procedures_transactions.sql:/docker-entrypoint-initdb.d/04_procedures_transactions.sql:ro
+      - ./database/migrations/05_materialized_views.sql:/docker-entrypoint-initdb.d/05_materialized_views.sql:ro
+      - ./database/seeds/01_seed_sample_data.sql:/docker-entrypoint-initdb.d/06_seed_sample_data.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cinemate -d cinemate_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  cinemate_pgdata:

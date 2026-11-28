@@ -5,15 +5,52 @@ Dự án tích hợp 3 học phần:
 - Cơ sở dữ liệu nâng cao
 - Lập trình trên thiết bị di động
 
-## Cấu trúc Monorepo
-- [`/backend`](backend/README.md): REST API, Swagger/OpenAPI, xác thực & phân quyền (3 vai trò), tích hợp Chatbot AI (LLM + Tool Calling + Log).
-- [`/mobile`](mobile/README.md): Ứng dụng di động (Android APK) cho người dùng cuối.
-- [`/admin-web`](admin-web/README.md): Web quản trị & kiểm duyệt nội dung, dashboard thống kê.
-- [`/database`](database/README.md): Thiết kế ERD (≥ 8 bảng), script DDL, Index, Trigger, Stored Procedure, Materialized View, Seed data.
-- [`/docs`](docs/README.md): Hồ sơ quản lý dự án (D01–D27), Test Cases (≥ 30 câu hỏi chatbot), biên bản khảo sát & UAT.
+## Tech Stack đã chốt
 
-## Quy ước Gitflow & Commit
+| Phân hệ | Công nghệ | Mục tiêu |
+|---|---|---|
+| **Backend API & AI** | Python FastAPI + SQLAlchemy + Pydantic | REST API, Swagger `/docs`, JWT RBAC, Chatbot AI 5 lớp + Tool Calling |
+| **Database** | PostgreSQL 16 (qua Docker Compose) | ≥ 10 bảng chuẩn 3NF, B-Tree & GIN FTS Indexes, Triggers, Procedures, Materialized Views |
+| **Mobile App** | Flutter (Dart) | Xuất file Android `.apk` cho Người xem phim & Reviewer |
+| **Web Admin** | React (Vite) + TailwindCSS / Ant Design | Trang quản trị phim, lịch chiếu, duyệt review, Dashboard & Log AI |
+| **Quản lý dự án** | Jira (`CIN`) + GitHub + MS Project | Đáp ứng bộ hồ sơ D01–D27, WBS, EVM, UAT & Biểu đồ Pareto |
+
+## Sơ đồ cây thư mục Monorepo
+
+```text
+CineMate/
+├── backend/                  # Python FastAPI REST API & Chatbot AI
+│   ├── app/
+│   │   ├── api/v1/           # Endpoints /api/v1
+│   │   ├── core/             # Config, DB session, JWT & RBAC security
+│   │   ├── models/           # SQLAlchemy ORM models
+│   │   ├── schemas/          # Pydantic schemas
+│   │   └── services/chatbot/ # 5-Layer Guardrails & Multi-Provider LLM
+│   └── tests/                # Pytest suite
+├── database/                 # PostgreSQL 16 Advanced DB scripts
+│   ├── migrations/           # 01_schema_tables .. 05_materialized_views
+│   └── seeds/                # 01_seed_sample_data.sql
+├── mobile/                   # Flutter App (Android APK)
+│   └── lib/
+│       ├── core/             # API constants, HTTP client, Dark theme
+│       ├── features/         # auth, movies, showtimes, reviews, chatbot
+│       └── shared/widgets/   # UI components dùng chung
+├── admin-web/                # React (Vite) Admin Portal
+│   └── src/
+│       ├── api/              # API client gắn JWT
+│       ├── components/layout/# AdminLayout (Sidebar + Header)
+│       └── pages/            # dashboard, movies, showtimes, reviews, users, chatbot-logs
+├── docs/                     # Hồ sơ MAN104 (D01–D27)
+│   ├── 01-initiation-survey/ # Charter, Khảo sát thực tế >= 15 người
+│   ├── 02-planning-msproject/# MS Project, WBS, AON, RACI, EVM
+│   ├── 03-design-architecture/# ERD, Kiến trúc, 5 lớp AI, Wireframe
+│   ├── 04-testing-uat-pareto/# Test Plan, >= 30 test Chatbot, UAT, Pareto
+│   └── 05-sprint-reports/    # Sprint Planning/Review/Retro & Burndown
+└── docker-compose.yml        # PostgreSQL 16 local tự nạp migrations + seeds
+```
+
+## Quy ước Gitflow & Jira Key (`CIN`)
 - `main`: Nhánh phát hành ổn định (tag `v0.1`, `v0.2`, `v1.0`).
 - `develop`: Nhánh tích hợp chính.
-- `feature/CM-<id>-<mo-ta>`: Tách từ `develop`, tạo PR vào `develop`.
-- Format commit: `[CM-<id>] <type>: <mô tả ngắn>` (ví dụ: `[CM-1] chore: init monorepo structure`).
+- `feature/CIN-<id>-<mo-ta>`: Tách từ `develop`, tạo Pull Request vào `develop`.
+- Format commit: `[CIN-<id>] <type>: <mô tả ngắn>` (ví dụ: `[CIN-2] feat: setup project directory structure`).
