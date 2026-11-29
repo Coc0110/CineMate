@@ -181,7 +181,8 @@ class CineMateController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Thử đồng bộ dữ liệu thật từ FastAPI Backend; nếu chưa chạy server thì giữ chế độ Offline Demo.
+  /// Thử đồng bộ toàn bộ dữ liệu thật từ FastAPI Backend;
+  /// tự động thử cả `10.0.2.2` (Android Emulator) và `127.0.0.1` (Windows/Local).
   Future<bool> refreshFromBackend({String? customBaseUrl}) async {
     if (customBaseUrl != null && customBaseUrl.trim().isNotEmpty) {
       _apiClient.setBaseUrl(customBaseUrl);
@@ -190,43 +191,83 @@ class CineMateController extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
 
+    final candidateUrls = customBaseUrl != null && customBaseUrl.trim().isNotEmpty
+        ? <String>[_apiClient.baseUrl]
+        : <String>{
+            _apiClient.baseUrl,
+            ApiConstants.emulatorBaseUrl,
+            ApiConstants.localhostBaseUrl,
+          }.toList();
+
     try {
-      await _apiClient.get(ApiConstants.health);
-      final genresJson = await _apiClient.get(ApiConstants.genres);
-      final moviesJson = await _apiClient.get(ApiConstants.movies);
-      final cinemasJson = await _apiClient.get(ApiConstants.cinemas);
-      final showtimesJson = await _apiClient.get(ApiConstants.showtimes);
+      for (final url in candidateUrls) {
+        try {
+          _apiClient.setBaseUrl(url);
+          await _apiClient.get(ApiConstants.health);
+          final genresJson = await _apiClient.get(ApiConstants.genres);
+          final moviesJson = await _apiClient.get(
+            ApiConstants.movies,
+            queryParameters: {'limit': '100'},
+          );
+          final cinemasJson = await _apiClient.get(ApiConstants.cinemas);
+          final showtimesJson = await _apiClient.get(ApiConstants.showtimes);
 
-      if (genresJson is List) {
-        _genres = genresJson
-            .whereType<Map<String, dynamic>>()
-            .map(GenreModel.fromJson)
-            .toList();
-      }
-      if (moviesJson is Map<String, dynamic> && moviesJson['items'] is List) {
-        _movies = (moviesJson['items'] as List)
-            .whereType<Map<String, dynamic>>()
-            .map(MovieModel.fromJson)
-            .toList();
-      }
-      if (cinemasJson is List) {
-        _cinemas = cinemasJson
-            .whereType<Map<String, dynamic>>()
-            .map(CinemaModel.fromJson)
-            .toList();
-      }
-      if (showtimesJson is List) {
-        _showtimes = showtimesJson
-            .whereType<Map<String, dynamic>>()
-            .map(ShowtimeModel.fromJson)
-            .toList();
-      }
+          if (genresJson is List) {
+            _genres = genresJson
+                .whereType<Map<String, dynamic>>()
+                .map(GenreModel.fromJson)
+                .toList();
+          }
+          if (moviesJson is Map<String, dynamic> && moviesJson['items'] is List) {
+            final totalMovies = (moviesJson['total'] as num?)?.toInt() ?? 0;
+            final allMovies = (moviesJson['items'] as List)
+                .whereType<Map<String, dynamic>>()
+                .map(MovieModel.fromJson)
+                .toList();
+            while (allMovies.length < totalMovies) {
+              final nextPage = await _apiClient.get(
+                ApiConstants.movies,
+                queryParameters: {
+                  'limit': '100',
+                  'offset': '${allMovies.length}',
+                },
+              );
+              if (nextPage is! Map<String, dynamic> ||
+                  nextPage['items'] is! List) {
+                break;
+              }
+              final nextItems = (nextPage['items'] as List)
+                  .whereType<Map<String, dynamic>>()
+                  .map(MovieModel.fromJson)
+                  .toList();
+              if (nextItems.isEmpty) break;
+              allMovies.addAll(nextItems);
+            }
+            _movies = allMovies;
+          }
+          if (cinemasJson is List) {
+            _cinemas = cinemasJson
+                .whereType<Map<String, dynamic>>()
+                .map(CinemaModel.fromJson)
+                .toList();
+          }
+          if (showtimesJson is List) {
+            _showtimes = showtimesJson
+                .whereType<Map<String, dynamic>>()
+                .map(ShowtimeModel.fromJson)
+                .toList();
+          }
 
-      _isBackendOnline = true;
-      await _syncUserDataIfSignedIn();
-      return true;
-    } catch (_) {
+          _isBackendOnline = true;
+          await _syncUserDataIfSignedIn();
+          return true;
+        } catch (_) {
+          // Thử URL ứng viên tiếp theo.
+        }
+      }
       _isBackendOnline = false;
+      _errorMessage =
+          'Chưa kết nối được FastAPI Backend (${_apiClient.baseUrl}).';
       return false;
     } finally {
       _isLoading = false;

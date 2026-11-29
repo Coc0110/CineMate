@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     AI_CACHE_ENABLED: bool = True
     AI_MAX_INPUT_LENGTH: int = 500
 
+    TMDB_API_KEY: str = ""
+    TMDB_READ_ACCESS_TOKEN: str = ""
+
     ALLOWED_ORIGINS: str = "http://localhost:5173,http://localhost:3000"
 
     model_config = SettingsConfigDict(

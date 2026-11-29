@@ -48,14 +48,31 @@ class MoviePosterCard extends StatelessWidget {
                   ),
                 ),
                 child: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    Center(
-                      child: Icon(
-                        Icons.movie_creation_outlined,
-                        color: Colors.white.withValues(alpha: 0.35),
-                        size: 36,
+                    if (movie.posterUrl != null && movie.posterUrl!.isNotEmpty)
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                        child: Image.network(
+                          movie.posterUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Center(
+                            child: Icon(
+                              Icons.movie_creation_outlined,
+                              color: Colors.white.withValues(alpha: 0.35),
+                              size: 36,
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      Center(
+                        child: Icon(
+                          Icons.movie_creation_outlined,
+                          color: Colors.white.withValues(alpha: 0.35),
+                          size: 36,
+                        ),
                       ),
-                    ),
                     Positioned(
                       top: 8,
                       left: 8,
