@@ -44,6 +44,7 @@ def list_movies(
     search: str | None = Query(default=None, description="Tìm theo tên phim, đạo diễn, mô tả"),
     genre: str | None = Query(default=None, description="Lọc theo slug thể loại"),
     movie_status: str | None = Query(default=None, alias="status", description="coming_soon | now_showing | ended"),
+    include_ended: bool = Query(default=False, description="Bao gồm phim đã ngừng chiếu"),
     sort_by: str = Query(default="rating", description="rating | latest | title"),
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
@@ -65,6 +66,8 @@ def list_movies(
         stmt = stmt.join(Movie.genres).where(Genre.slug == genre.strip())
     if movie_status and movie_status.strip():
         stmt = stmt.where(Movie.status == movie_status.strip())
+    elif not include_ended:
+        stmt = stmt.where(Movie.status != "ended")
 
     all_matched = db.execute(stmt).unique().scalars().all()
     total = len(all_matched)

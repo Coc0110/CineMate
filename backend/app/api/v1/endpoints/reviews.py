@@ -91,8 +91,14 @@ def create_review(
     db: Session = Depends(get_db),
 ) -> ReviewResponse:
     """Người dùng đăng bài đánh giá mới và tự động tính lại điểm trung bình của phim."""
-    if db.get(Movie, movie_id) is None:
+    movie = db.get(Movie, movie_id)
+    if movie is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Không tìm thấy phim.")
+    if movie.status == "coming_soon":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Phim chưa khởi chiếu, chưa thể gửi đánh giá.",
+        )
 
     existing = db.execute(
         select(Review).where(Review.movie_id == movie_id, Review.user_id == current_user.id)

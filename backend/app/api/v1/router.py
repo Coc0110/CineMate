@@ -2,7 +2,16 @@
 
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import auth, chatbot, movies, reviews, showtimes, stats
+from app.api.v1.endpoints import (
+    articles,
+    auth,
+    bookings,
+    chatbot,
+    movies,
+    reviews,
+    showtimes,
+    stats,
+)
 
 api_router = APIRouter()
 
@@ -16,6 +25,8 @@ def health_check() -> dict[str, str]:
 api_router.include_router(auth.router)
 api_router.include_router(movies.router)
 api_router.include_router(showtimes.router)
+api_router.include_router(bookings.router)
+api_router.include_router(articles.router)
 api_router.include_router(reviews.router)
 api_router.include_router(chatbot.router)
 api_router.include_router(stats.router)

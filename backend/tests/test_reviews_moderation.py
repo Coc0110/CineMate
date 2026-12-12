@@ -85,3 +85,17 @@ def test_review_lifecycle_rating_recalc_and_moderation(test_client: TestClient) 
     # Dọn dữ liệu review test
     assert test_client.delete(f"/api/v1/reviews/{rev1_id}", headers=mod_hdr).status_code == 204
     assert test_client.delete(f"/api/v1/reviews/{rev2_id}", headers=mod_hdr).status_code == 204
+
+    # Không cho phép đánh giá phim sắp chiếu (coming_soon)
+    coming_soon = test_client.get("/api/v1/movies", params={"status": "coming_soon"}).json()["items"]
+    assert len(coming_soon) >= 1
+    cs_resp = test_client.post(
+        f"/api/v1/movies/{coming_soon[0]['id']}/reviews",
+        headers=user1_hdr,
+        json={
+            "title": "Chưa xem nhưng chấm thử",
+            "content": "Phim chưa chiếu không được phép gửi đánh giá.",
+            "rating": 5,
+        },
+    )
+    assert cs_resp.status_code == 400

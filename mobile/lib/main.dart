@@ -5,7 +5,7 @@ import 'core/theme/app_theme.dart';
 import 'features/auth/auth_profile_screen.dart';
 import 'features/chatbot/chatbot_screen.dart';
 import 'features/movies/movies_home_screen.dart';
-import 'features/movies/watchlist_screen.dart';
+import 'features/news/news_community_screen.dart';
 import 'features/showtimes/showtimes_screen.dart';
 
 void main() {
@@ -35,7 +35,8 @@ class _CineMateAppState extends State<CineMateApp> {
   void initState() {
     super.initState();
     _ownsController = widget.controller == null;
-    _controller = widget.controller ?? CineMateController();
+    _controller = widget.controller ??
+        CineMateController(useDemoSeed: !widget.autoSyncOnStartup);
     if (widget.autoSyncOnStartup) {
       _controller.refreshFromBackend();
     }
@@ -110,7 +111,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
           }
         },
       ),
-      WatchlistScreen(
+      NewsCommunityScreen(
         onAskAiAboutMovie: (prompt) => _openChatbotWithPrompt(prompt),
         onExploreMovies: () => setState(() => _currentIndex = 0),
       ),
@@ -145,14 +146,14 @@ class _MainShellScreenState extends State<MainShellScreen> {
             icon: Badge(
               isLabelVisible: watchlistCount > 0,
               label: Text('$watchlistCount'),
-              child: const Icon(Icons.bookmark_border_rounded),
+              child: const Icon(Icons.newspaper_outlined),
             ),
             selectedIcon: Badge(
               isLabelVisible: watchlistCount > 0,
               label: Text('$watchlistCount'),
-              child: const Icon(Icons.bookmark_rounded),
+              child: const Icon(Icons.newspaper_rounded),
             ),
-            label: 'Yêu thích',
+            label: 'Cộng đồng',
           ),
           const NavigationDestination(
             icon: Icon(Icons.person_outline_rounded),

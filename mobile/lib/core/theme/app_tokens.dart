@@ -1,37 +1,37 @@
 import 'package:flutter/material.dart';
 
-/// Design Tokens chuẩn hóa từ skill `ui-ux-pro-max`
-/// (`dark-mode-oled` + `AI-Native UI` + `app-interface` mobile guidelines).
+/// Design Tokens phong cách Cinema Tối thương mại (Netflix / CGV / Moveek Dark):
+/// Tiết chế 1 màu nhấn Đỏ Điện Ảnh (#E50914) trên nền Đen than (#0B0B0D) trung tính.
 class AppTokens {
   AppTokens._();
 
-  // OLED Dark Cinema Surfaces
-  static const Color bgOled = Color(0xFF0A0B0E);
-  static const Color surface = Color(0xFF12141C);
-  static const Color card = Color(0xFF181B26);
-  static const Color surfaceAlt = Color(0xFF1F2433);
-  static const Color borderDark = Color(0xFF262B3D);
+  // Cinema Dark Neutral Surfaces (không ám xanh/tím)
+  static const Color bgOled = Color(0xFF0B0B0D);
+  static const Color surface = Color(0xFF141417);
+  static const Color card = Color(0xFF1B1B1F);
+  static const Color surfaceAlt = Color(0xFF232329);
+  static const Color borderDark = Color(0xFF26262B);
 
   // Light Cinema Surfaces
-  static const Color bgLight = Color(0xFFF8FAFC);
+  static const Color bgLight = Color(0xFFF6F6F8);
   static const Color surfaceLight = Color(0xFFFFFFFF);
-  static const Color surfaceAltLight = Color(0xFFF1F5F9);
-  static const Color borderLight = Color(0xFFE2E8F0);
+  static const Color surfaceAltLight = Color(0xFFECEEF2);
+  static const Color borderLight = Color(0xFFDCDCE2);
 
-  // Brand & AI Accents
-  static const Color primary = Color(0xFFE11D48);
-  static const Color primarySoft = Color(0xFFFB7185);
-  static const Color aiViolet = Color(0xFF7C3AED);
-  static const Color aiCyan = Color(0xFF06B6D4);
-  static const Color gold = Color(0xFFF59E0B);
-  static const Color success = Color(0xFF10B981);
+  // Brand & Semantic Accents (tiết chế theo ngôn ngữ sản phẩm thật)
+  static const Color primary = Color(0xFFE50914);
+  static const Color primarySoft = Color(0xFFFF3B45);
+  static const Color aiViolet = Color(0xFF2E2E36);
+  static const Color aiCyan = Color(0xFFD4D4D8);
+  static const Color gold = Color(0xFFF5B731);
+  static const Color success = Color(0xFF22C55E);
   static const Color danger = Color(0xFFEF4444);
 
   // Typography Colors
-  static const Color textPrimaryDark = Color(0xFFF8FAFC);
-  static const Color textSecondaryDark = Color(0xFF94A3B8);
-  static const Color textPrimaryLight = Color(0xFF0F172A);
-  static const Color textSecondaryLight = Color(0xFF475569);
+  static const Color textPrimaryDark = Color(0xFFF5F5F7);
+  static const Color textSecondaryDark = Color(0xFF8E8E93);
+  static const Color textPrimaryLight = Color(0xFF111114);
+  static const Color textSecondaryLight = Color(0xFF5A5A62);
 
   // Spacing Scale
   static const double spaceXs = 4.0;
@@ -42,9 +42,9 @@ class AppTokens {
 
   // Radius Scale
   static const double radiusSm = 8.0;
-  static const double radiusMd = 12.0;
-  static const double radiusLg = 16.0;
-  static const double radiusXl = 24.0;
+  static const double radiusMd = 10.0;
+  static const double radiusLg = 14.0;
+  static const double radiusXl = 20.0;
 
   // Mobile Touch Target Standard (Android 48dp / iOS 44pt)
   static const double minTouchTarget = 48.0;

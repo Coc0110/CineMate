@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_tokens.dart';
 
-/// Giao diện OLED Dark Cinema (mặc định) và Light Cinema cho CineMate Mobile App.
-/// Áp dụng quy chuẩn từ `design-system/cinemate/MASTER.md` (`ui-ux-pro-max`).
+/// Giao diện Cinema Tối (mặc định kiểu Netflix / CGV / Moveek Dark) và Sáng cho CineMate.
 class AppTheme {
   AppTheme._();
 
@@ -11,11 +10,12 @@ class AppTheme {
     const colorScheme = ColorScheme.dark(
       primary: AppTokens.primary,
       onPrimary: Colors.white,
-      secondary: AppTokens.aiViolet,
-      onSecondary: Colors.white,
-      tertiary: AppTokens.aiCyan,
+      secondary: AppTokens.surfaceAlt,
+      onSecondary: AppTokens.textPrimaryDark,
+      tertiary: AppTokens.gold,
       surface: AppTokens.surface,
       onSurface: AppTokens.textPrimaryDark,
+      surfaceContainerHighest: AppTokens.surfaceAlt,
       error: AppTokens.danger,
       onError: Colors.white,
       outline: AppTokens.borderDark,
@@ -27,83 +27,105 @@ class AppTheme {
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppTokens.bgOled,
       appBarTheme: const AppBarTheme(
-        backgroundColor: AppTokens.surface,
+        backgroundColor: AppTokens.bgOled,
         foregroundColor: AppTokens.textPrimaryDark,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
       ),
       cardTheme: CardThemeData(
         color: AppTokens.card,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppTokens.radiusLg),
-          side: const BorderSide(color: AppTokens.borderDark),
+          borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+          side: const BorderSide(color: AppTokens.borderDark, width: 0.8),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
+        height: 62,
         backgroundColor: AppTokens.surface,
-        indicatorColor: AppTokens.primary.withValues(alpha: 0.20),
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: Colors.transparent,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final isSelected = states.contains(WidgetState.selected);
           return IconThemeData(
-            color: isSelected ? AppTokens.primarySoft : AppTokens.textSecondaryDark,
+            size: 24,
+            color: isSelected
+                ? AppTokens.primary
+                : AppTokens.textSecondaryDark,
           );
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final isSelected = states.contains(WidgetState.selected);
           return TextStyle(
-            fontSize: 11.5,
+            fontSize: 11,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            color: isSelected ? AppTokens.textPrimaryDark : AppTokens.textSecondaryDark,
+            color: isSelected
+                ? AppTokens.textPrimaryDark
+                : AppTokens.textSecondaryDark,
           );
         }),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppTokens.surfaceAlt,
-        hintStyle: const TextStyle(color: AppTokens.textSecondaryDark),
+        hintStyle: const TextStyle(
+          color: AppTokens.textSecondaryDark,
+          fontSize: 14,
+        ),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppTokens.spaceMd,
-          vertical: 14,
+          horizontal: 14,
+          vertical: 12,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-          borderSide: const BorderSide(color: AppTokens.borderDark),
+          borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-          borderSide: const BorderSide(color: AppTokens.borderDark),
+          borderSide: const BorderSide(color: AppTokens.borderDark, width: 0.8),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-          borderSide: const BorderSide(color: AppTokens.primary, width: 1.5),
+          borderSide: const BorderSide(color: AppTokens.primary, width: 1.4),
         ),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: AppTokens.surfaceAlt,
-        selectedColor: AppTokens.primary.withValues(alpha: 0.24),
-        side: const BorderSide(color: AppTokens.borderDark),
+        selectedColor: AppTokens.primary,
+        side: const BorderSide(color: AppTokens.borderDark, width: 0.8),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         labelStyle: const TextStyle(
           color: AppTokens.textPrimaryDark,
-          fontWeight: FontWeight.w500,
+          fontSize: 12.5,
+          fontWeight: FontWeight.w600,
+        ),
+        secondaryLabelStyle: const TextStyle(
+          color: Colors.white,
+          fontSize: 12.5,
+          fontWeight: FontWeight.w700,
         ),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+          borderRadius: BorderRadius.circular(8),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(AppTokens.minTouchTarget, AppTokens.minTouchTarget),
+          backgroundColor: AppTokens.primary,
+          foregroundColor: Colors.white,
+          minimumSize: const Size(AppTokens.minTouchTarget, 46),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppTokens.radiusMd),
           ),
-          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(AppTokens.minTouchTarget, AppTokens.minTouchTarget),
+          foregroundColor: AppTokens.textPrimaryDark,
+          minimumSize: const Size(AppTokens.minTouchTarget, 46),
           side: const BorderSide(color: AppTokens.borderDark),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppTokens.radiusMd),
@@ -112,7 +134,7 @@ class AppTheme {
       ),
       dividerTheme: const DividerThemeData(
         color: AppTokens.borderDark,
-        thickness: 1,
+        thickness: 0.8,
       ),
     );
   }
@@ -121,11 +143,12 @@ class AppTheme {
     const colorScheme = ColorScheme.light(
       primary: AppTokens.primary,
       onPrimary: Colors.white,
-      secondary: AppTokens.aiViolet,
-      onSecondary: Colors.white,
-      tertiary: AppTokens.aiCyan,
+      secondary: AppTokens.surfaceAltLight,
+      onSecondary: AppTokens.textPrimaryLight,
+      tertiary: AppTokens.gold,
       surface: AppTokens.surfaceLight,
       onSurface: AppTokens.textPrimaryLight,
+      surfaceContainerHighest: AppTokens.surfaceAltLight,
       error: AppTokens.danger,
       onError: Colors.white,
       outline: AppTokens.borderLight,
@@ -139,55 +162,81 @@ class AppTheme {
       appBarTheme: const AppBarTheme(
         backgroundColor: AppTokens.surfaceLight,
         foregroundColor: AppTokens.textPrimaryLight,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
       ),
       cardTheme: CardThemeData(
         color: AppTokens.surfaceLight,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppTokens.radiusLg),
-          side: const BorderSide(color: AppTokens.borderLight),
+          borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+          side: const BorderSide(color: AppTokens.borderLight, width: 0.8),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
+        height: 62,
         backgroundColor: AppTokens.surfaceLight,
-        indicatorColor: AppTokens.primary.withValues(alpha: 0.14),
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: Colors.transparent,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final isSelected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            size: 24,
+            color: isSelected
+                ? AppTokens.primary
+                : AppTokens.textSecondaryLight,
+          );
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final isSelected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: 11,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+            color: isSelected
+                ? AppTokens.textPrimaryLight
+                : AppTokens.textSecondaryLight,
+          );
+        }),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppTokens.surfaceAltLight,
         hintStyle: const TextStyle(color: AppTokens.textSecondaryLight),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppTokens.spaceMd,
-          vertical: 14,
+          horizontal: 14,
+          vertical: 12,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-          borderSide: const BorderSide(color: AppTokens.borderLight),
+          borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-          borderSide: const BorderSide(color: AppTokens.borderLight),
+          borderSide: const BorderSide(color: AppTokens.borderLight, width: 0.8),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-          borderSide: const BorderSide(color: AppTokens.primary, width: 1.5),
+          borderSide: const BorderSide(color: AppTokens.primary, width: 1.4),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(AppTokens.minTouchTarget, AppTokens.minTouchTarget),
+          backgroundColor: AppTokens.primary,
+          foregroundColor: Colors.white,
+          minimumSize: const Size(AppTokens.minTouchTarget, 46),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppTokens.radiusMd),
           ),
-          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(AppTokens.minTouchTarget, AppTokens.minTouchTarget),
+          foregroundColor: AppTokens.textPrimaryLight,
+          minimumSize: const Size(AppTokens.minTouchTarget, 46),
           side: const BorderSide(color: AppTokens.borderLight),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppTokens.radiusMd),
@@ -196,7 +245,7 @@ class AppTheme {
       ),
       dividerTheme: const DividerThemeData(
         color: AppTokens.borderLight,
-        thickness: 1,
+        thickness: 0.8,
       ),
     );
   }
