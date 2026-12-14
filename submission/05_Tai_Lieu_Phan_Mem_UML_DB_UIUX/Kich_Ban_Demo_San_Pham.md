@@ -9,7 +9,7 @@
 1. Bật Docker PostgreSQL 16 tại `d:\Github\CineMate`:
    ```powershell
    docker compose up -d
-   docker exec cinemate_postgres psql -U postgres -d cinemate_db -c "SELECT status, COUNT(*) FROM movies GROUP BY status;"
+   docker exec cinemate_postgres psql -U cinemate -d cinemate_db -c "SELECT status, COUNT(*) FROM movies GROUP BY status;"
    ```
    *(Kết quả: 37 phim TMDB Việt Nam có dấu — `now_showing: 29`, `coming_soon: 8`, không còn phim mẫu không dấu).*
 2. Chạy Backend FastAPI:
