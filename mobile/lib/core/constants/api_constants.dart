@@ -25,6 +25,16 @@ class ApiConstants {
   // Cinemas & Showtimes
   static const String cinemas = '/cinemas';
   static const String showtimes = '/showtimes';
+  static String showtimeSeats(int showtimeId) => '/showtimes/$showtimeId/seats';
+
+  // Bookings & E-Ticket
+  static const String bookings = '/bookings';
+  static const String myBookings = '/bookings/my';
+  static String cancelBooking(int bookingId) => '/bookings/$bookingId/cancel';
+
+  // News & Articles
+  static const String articles = '/articles';
+  static String articleDetail(int articleId) => '/articles/$articleId';
 
   // Reviews & Moderation
   static String movieReviews(int movieId) => '/movies/$movieId/reviews';

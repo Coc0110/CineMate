@@ -82,3 +82,17 @@
 - [x] Triển khai `dispose()` cho tất cả `TextEditingController`, `ScrollController`, `FocusNode`.
 - [x] Cô lập phạm vi rebuild state (`AnimatedBuilder` / `CineMateScope` ở đúng node cần thiết).
 - [x] Validation form inline rõ ràng, phản hồi trạng thái loading/error/empty state đầy đủ và có `testWidgets`.
+
+---
+
+## 5. Moveek Booking Funnel (3-Step Conversion) & Seat Color Semantics
+
+| Thành phần | Màu / Token | Ý nghĩa |
+|------------|-------------|---------|
+| Funnel Progress Bar | `AppTokens.primary` (`#E11D48`) | Bước 1 (Chọn ghế) -> Bước 2 (Thanh toán) -> Bước 3 (Vé QR) |
+| Ghế Thường | `AppTokens.surfaceAlt` (`#1F2433`) | Giá cơ sở theo suất chiếu |
+| Ghế VIP (Hàng D–F) | Viền `AppTokens.gold` (`#F59E0B`) | Phụ thu vị trí trung tâm rạp (`+15.000đ`) |
+| Ghế Đôi / Sweetbox (Hàng H) | Viền/nền hồng `AppTokens.primarySoft` (`#FB7185`) | Ghế đôi lãng mạn hàng cuối (`+30.000đ`) |
+| Ghế Đang Chọn | `AppTokens.primary` (`#E11D48`) | Tương tác tức thời, chữ trắng tương phản cao |
+| Ghế Đã Đặt | `#334155` + icon khóa | Vô hiệu hóa bấm (`disabled`) |
+| % Hài lòng (Moveek Score) | `AppTokens.success` / `AppTokens.gold` | Quy đổi từ `avg_rating` cộng đồng (`(avg_rating/5)*100%`) |

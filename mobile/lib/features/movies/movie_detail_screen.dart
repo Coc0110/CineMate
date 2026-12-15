@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/models/cinemate_models.dart';
 import '../../core/state/cinemate_controller.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../shared/widgets/formatters.dart';
+import '../../shared/widgets/movie_poster_card.dart';
 import '../../shared/widgets/section_header.dart';
+import '../booking/seat_selection_screen.dart';
 import '../reviews/review_form_sheet.dart';
 
 /// Màn hình Chi tiết phim: Metadata điện ảnh, Watchlist, Tab Lịch chiếu & Tab Đánh giá.
@@ -32,7 +35,102 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
     CineMateScope.of(context).fetchMovieReviews(widget.movie.id);
   }
 
+  void _openTrailerSheet(MovieModel movie) {
+    final url = movie.trailerUrl;
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Trailer chính thức • ${movie.title}',
+                style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+              ),
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppTokens.aiViolet.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppTokens.aiViolet.withValues(alpha: 0.4),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.play_circle_filled_rounded,
+                      color: AppTokens.primarySoft,
+                      size: 34,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        (url != null && url.isNotEmpty)
+                            ? url
+                            : 'Chưa có đường dẫn YouTube Trailer từ TMDB cho phim này.',
+                        style: Theme.of(ctx).textTheme.bodySmall,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  if (url != null && url.isNotEmpty)
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: () async {
+                          await Clipboard.setData(ClipboardData(text: url));
+                          if (!ctx.mounted) return;
+                          Navigator.of(ctx).pop();
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Đã sao chép link Trailer YouTube!'),
+                              ),
+                            );
+                          }
+                        },
+                        icon: const Icon(Icons.copy_rounded),
+                        label: const Text('Sao chép link Trailer'),
+                      ),
+                    )
+                  else
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: () => Navigator.of(ctx).pop(),
+                        child: const Text('Đóng'),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _openReviewSheet() async {
+    if (widget.movie.isComingSoon) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Phim chưa khởi chiếu, bạn có thể lưu vào danh sách Muốn xem trước!',
+          ),
+        ),
+      );
+      return;
+    }
     final controller = CineMateScope.of(context);
     if (controller.currentUser == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -70,7 +168,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
           orElse: () => widget.movie,
         )!;
     final theme = Theme.of(context);
-    final palette = CineFormatters.posterPalette(movie.slug);
+    final bgColor = theme.scaffoldBackgroundColor;
     final isSaved = controller.isInWatchlist(movie.id);
     final showtimes = controller.showtimesForMovie(movie.id);
     final reviews = controller.reviewsForMovie(
@@ -83,7 +181,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
         child: CustomScrollView(
           slivers: [
             SliverAppBar(
-              expandedHeight: 220,
+              expandedHeight: 280,
               pinned: true,
               actions: [
                 IconButton(
@@ -97,7 +195,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                     isSaved
                         ? Icons.bookmark_rounded
                         : Icons.bookmark_border_rounded,
-                    color: isSaved ? AppTokens.primarySoft : Colors.white,
+                    color: isSaved ? AppTokens.primary : Colors.white,
                   ),
                 ),
               ],
@@ -107,79 +205,104 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
                     fontSize: 16,
                   ),
                 ),
-                background: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: palette,
+                background: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    MoviePosterArtwork(movie: movie, borderRadius: 0),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          stops: const [0.0, 0.5, 1.0],
+                          colors: [
+                            bgColor.withValues(alpha: 0.35),
+                            Colors.transparent,
+                            bgColor,
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
-                  padding: const EdgeInsets.fromLTRB(20, 56, 20, 56),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Row(
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 56, 16, 54),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.end,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: CineFormatters.ageRatingColor(
-                                movie.ageRating,
-                              ),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              movie.ageRating,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.45),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.star_rounded,
-                                  color: AppTokens.gold,
-                                  size: 16,
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
                                 ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  '${movie.avgRating.toStringAsFixed(1)} (${movie.reviewCount})',
+                                decoration: BoxDecoration(
+                                  color: AppTokens.primary,
+                                  borderRadius: BorderRadius.circular(5),
+                                ),
+                                child: Text(
+                                  movie.ageRating,
                                   style: const TextStyle(
                                     color: Colors.white,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 11.5,
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.65),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (movie.hasRating) ...[
+                                      const Icon(
+                                        Icons.star_rounded,
+                                        color: AppTokens.gold,
+                                        size: 15,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        '${movie.avgRating.toStringAsFixed(1)} • ${movie.satisfactionPercent}% hài lòng (${movie.reviewCount})',
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ] else
+                                      Text(
+                                        movie.isComingSoon
+                                            ? (movie.releaseDate != null
+                                                ? 'Khởi chiếu ${CineFormatters.formatDateShort(movie.releaseDate!)}'
+                                                : 'Sắp chiếu')
+                                            : 'Mới ra rạp',
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -238,12 +361,20 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                       children: [
                         Expanded(
                           child: OutlinedButton.icon(
+                            onPressed: () => _openTrailerSheet(movie),
+                            icon: const Icon(Icons.play_circle_outline_rounded),
+                            label: const Text('Trailer'),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: OutlinedButton.icon(
                             onPressed: () {
                               Navigator.of(context).pop();
                               widget.onAskAiAboutMovie(movie);
                             },
                             icon: const Icon(Icons.auto_awesome_rounded),
-                            label: const Text('Hỏi CineMate AI'),
+                            label: const Text('Hỏi AI'),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -251,7 +382,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                           child: FilledButton.icon(
                             onPressed: _openReviewSheet,
                             icon: const Icon(Icons.rate_review_rounded),
-                            label: const Text('Viết đánh giá'),
+                            label: const Text('Đánh giá'),
                           ),
                         ),
                       ],
@@ -277,7 +408,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                     ),
                     const SizedBox(height: 16),
                     if (_activeSubTab == 0)
-                      _ShowtimesList(showtimes: showtimes)
+                      _MovieShowtimesSection(showtimes: showtimes)
                     else
                       _ReviewsList(
                         reviews: reviews,
@@ -331,14 +462,28 @@ class _MetaChip extends StatelessWidget {
   }
 }
 
-class _ShowtimesList extends StatelessWidget {
-  const _ShowtimesList({required this.showtimes});
+class _MovieShowtimesSection extends StatefulWidget {
+  const _MovieShowtimesSection({required this.showtimes});
 
   final List<ShowtimeModel> showtimes;
 
   @override
+  State<_MovieShowtimesSection> createState() => _MovieShowtimesSectionState();
+}
+
+class _MovieShowtimesSectionState extends State<_MovieShowtimesSection> {
+  String _cityFilter = 'Tất cả';
+  int? _dayOffsetFilter;
+
+  String _dayChipLabel(int offset, DateTime date) {
+    if (offset == 0) return 'Hôm nay';
+    if (offset == 1) return 'Ngày mai';
+    return '${date.day}/${date.month}';
+  }
+
+  @override
   Widget build(BuildContext context) {
-    if (showtimes.isEmpty) {
+    if (widget.showtimes.isEmpty) {
       return const Card(
         child: Padding(
           padding: EdgeInsets.all(20),
@@ -357,86 +502,179 @@ class _ShowtimesList extends StatelessWidget {
       );
     }
 
+    final now = DateTime.now();
+    final todayBase = DateTime(now.year, now.month, now.day);
+    final filtered = widget.showtimes.where((st) {
+      if (_cityFilter != 'Tất cả' &&
+          !st.cinemaCity.toLowerCase().contains(_cityFilter.toLowerCase())) {
+        return false;
+      }
+      if (_dayOffsetFilter != null) {
+        final target = todayBase.add(Duration(days: _dayOffsetFilter!));
+        final local = st.startTime.toLocal();
+        if (local.year != target.year ||
+            local.month != target.month ||
+            local.day != target.day) {
+          return false;
+        }
+      }
+      return true;
+    }).toList();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SectionHeader(
           title: 'Suất chiếu tại các cụm rạp',
-          subtitle: 'Chọn khung giờ và định dạng phòng chiếu phù hợp',
+          subtitle: 'Chạm vào suất chiếu để chọn ghế & đặt vé ngay',
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          children: ['Tất cả', 'TP.HCM', 'Hà Nội'].map((city) {
+            return ChoiceChip(
+              label: Text(city),
+              selected: _cityFilter == city,
+              onSelected: (_) => setState(() => _cityFilter = city),
+            );
+          }).toList(),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 38,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: 8,
+            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            itemBuilder: (context, index) {
+              if (index == 0) {
+                return ChoiceChip(
+                  label: const Text('Tất cả ngày'),
+                  selected: _dayOffsetFilter == null,
+                  onSelected: (_) => setState(() => _dayOffsetFilter = null),
+                );
+              }
+              final offset = index - 1;
+              final d = todayBase.add(Duration(days: offset));
+              return ChoiceChip(
+                label: Text(_dayChipLabel(offset, d)),
+                selected: _dayOffsetFilter == offset,
+                onSelected: (_) => setState(() => _dayOffsetFilter = offset),
+              );
+            },
+          ),
         ),
         const SizedBox(height: 12),
-        ...showtimes.map(
-          (st) => Padding(
-            key: ValueKey('detail_st_${st.id}'),
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppTokens.primary.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: AppTokens.primary.withValues(alpha: 0.45),
-                        ),
-                      ),
-                      child: Column(
+        if (filtered.isEmpty)
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('Không có suất chiếu trong khu vực/ngày đã chọn.'),
+            ),
+          )
+        else
+          ...() {
+            final Map<String, List<ShowtimeModel>> grouped = {};
+            for (final st in filtered) {
+              grouped.putIfAbsent(st.cinemaName, () => []).add(st);
+            }
+            final isDark = Theme.of(context).brightness == Brightness.dark;
+            return grouped.entries.map((entry) {
+              return Card(
+                margin: const EdgeInsets.only(bottom: 12),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
                         children: [
-                          Text(
-                            CineFormatters.formatTime(st.startTime),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 16,
-                              color: AppTokens.primarySoft,
+                          Expanded(
+                            child: Text(
+                              entry.key,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 14.5,
+                              ),
                             ),
                           ),
                           Text(
-                            st.hallType,
-                            style: const TextStyle(fontSize: 11),
+                            entry.value.first.cinemaCity,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: isDark
+                                  ? AppTokens.textSecondaryDark
+                                  : AppTokens.textSecondaryLight,
+                            ),
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            st.cinemaName,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${st.theaterName} • ${st.languageFormat}',
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                          Text(
-                            st.cinemaCity,
-                            style: Theme.of(context).textTheme.labelSmall,
-                          ),
-                        ],
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: entry.value.map((st) {
+                          return InkWell(
+                            key: ValueKey('detail_st_${st.id}'),
+                            borderRadius: BorderRadius.circular(8),
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) =>
+                                      SeatSelectionScreen(showtime: st),
+                                ),
+                              );
+                            },
+                            child: Container(
+                              width: 102,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? AppTokens.surfaceAlt
+                                    : AppTokens.surfaceAltLight,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: Theme.of(context).colorScheme.outline,
+                                  width: 0.8,
+                                ),
+                              ),
+                              child: Column(
+                                children: [
+                                  Text(
+                                    CineFormatters.formatTime(st.startTime),
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${st.hallType} • ${(st.price / 1000).round()}k',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: isDark
+                                          ? AppTokens.textSecondaryDark
+                                          : AppTokens.textSecondaryLight,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }).toList(),
                       ),
-                    ),
-                    Text(
-                      CineFormatters.formatVnd(st.price),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: AppTokens.gold,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ),
-          ),
-        ),
+              );
+            });
+          }(),
       ],
     );
   }

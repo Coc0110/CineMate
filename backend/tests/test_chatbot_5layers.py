@@ -88,3 +88,35 @@ def test_chatbot_layer4_tools_and_audit_logging(test_client: TestClient) -> None
     assert logs_resp.status_code == 200
     assert len(logs_resp.json()) >= 1
     assert all(item["guardrail_blocked"] is True for item in logs_resp.json())
+
+
+def test_chatbot_natural_vietnamese_and_unaccented_queries(test_client: TestClient) -> None:
+    q1 = test_client.post("/api/v1/chatbot/ask", json={"message": "hôm nay dang chieu phim gi"})
+    assert q1.status_code == 200
+    d1 = q1.json()
+    assert d1["guardrail_blocked"] is False
+    assert d1["intent"] == "MOVIE_RECOMMENDATION"
+    assert d1["tool_called"] == "recommend_movies"
+    assert "Chưa tìm thấy" not in d1["reply"]
+
+    q2 = test_client.post(
+        "/api/v1/chatbot/ask",
+        json={"message": "Phim nào đang chiếu và có điểm đánh giá cao nhất?"},
+    )
+    assert q2.status_code == 200
+    d2 = q2.json()
+    assert d2["guardrail_blocked"] is False
+    assert d2["intent"] == "MOVIE_RECOMMENDATION"
+    assert d2["tool_called"] == "recommend_movies"
+    assert "Hiện chưa có" not in d2["reply"]
+
+    q3 = test_client.post(
+        "/api/v1/chatbot/ask",
+        json={"message": "Tôi muốn xem lịch chiếu tại CGV"},
+    )
+    assert q3.status_code == 200
+    d3 = q3.json()
+    assert d3["guardrail_blocked"] is False
+    assert d3["intent"] == "SHOWTIME_LOOKUP"
+    assert d3["tool_called"] == "get_showtimes"
+    assert "Hiện chưa tìm thấy" not in d3["reply"]

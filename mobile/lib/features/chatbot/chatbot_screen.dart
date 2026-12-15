@@ -154,16 +154,11 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
     return SafeArea(
       child: Column(
         children: [
-          // AI-Native Header
+          // Cinema Dark AI Header
           Container(
             padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppTokens.aiViolet.withValues(alpha: 0.22),
-                  AppTokens.aiCyan.withValues(alpha: 0.10),
-                ],
-              ),
+              color: theme.colorScheme.surface,
               border: Border(
                 bottom: BorderSide(color: theme.colorScheme.outline),
               ),
@@ -171,15 +166,16 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
             child: Row(
               children: [
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: 38,
+                  height: 38,
                   decoration: BoxDecoration(
-                    color: AppTokens.aiViolet,
-                    borderRadius: BorderRadius.circular(12),
+                    color: AppTokens.primary,
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(
                     Icons.auto_awesome_rounded,
                     color: Colors.white,
+                    size: 20,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -196,11 +192,11 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                       ),
                       Text(
                         controller.isBackendOnline
-                            ? 'Kết nối Pipeline 5 lớp (Live API)'
-                            : 'Chế độ Mô phỏng 5 lớp Offline',
+                            ? 'Trực tuyến • Bảo vệ 5 lớp'
+                            : 'Gợi ý phim & lịch chiếu thông minh',
                         style: theme.textTheme.labelSmall?.copyWith(
-                          color: AppTokens.aiCyan,
-                          fontWeight: FontWeight.w600,
+                          color: AppTokens.textSecondaryDark,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],

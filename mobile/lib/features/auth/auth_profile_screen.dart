@@ -4,6 +4,7 @@ import '../../core/constants/api_constants.dart';
 import '../../core/state/cinemate_controller.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../shared/widgets/section_header.dart';
+import '../booking/my_tickets_screen.dart';
 import '../reviews/moderation_queue_sheet.dart';
 
 /// Màn hình Tài khoản, Đăng nhập/Đăng ký, Demo RBAC 1-chạm và cấu hình Backend API.
@@ -358,6 +359,66 @@ class _AuthProfileScreenState extends State<AuthProfileScreen> {
               ),
             ),
           ],
+
+          const SizedBox(height: 16),
+
+          // Hạng thành viên CineMate & Lối tắt Vé E-Ticket
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.workspace_premium_rounded,
+                        color: AppTokens.gold,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          controller.confirmedBookingsCount >= 2
+                              ? 'Hạng CineMate Gold Member'
+                              : 'Hạng CineMate Star Member',
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      Text(
+                        '${controller.confirmedBookingsCount * 120 + controller.watchlistMovies.length * 25} điểm',
+                        style: const TextStyle(
+                          color: AppTokens.gold,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton.icon(
+                          key: const ValueKey('profile_my_tickets_btn'),
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const MyTicketsScreen(),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.qr_code_2_rounded),
+                          label: Text(
+                            'Vé của tôi (${controller.confirmedBookingsCount})',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
 
           const SizedBox(height: 16),
           // Backend Settings Card

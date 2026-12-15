@@ -1,5 +1,7 @@
-"""Export toàn bộ 13 SQLAlchemy ORM Models cho CineMate."""
+"""Export toàn bộ 15 SQLAlchemy ORM Models cho CineMate."""
 
+from app.models.article import Article
+from app.models.booking import Booking
 from app.models.chat import ChatMessage, ChatSession
 from app.models.cinema import Cinema, Showtime, Theater
 from app.models.movie import Genre, Movie, MovieGenre, Watchlist
@@ -20,4 +22,6 @@ __all__ = [
     "ReviewVote",
     "ChatSession",
     "ChatMessage",
+    "Booking",
+    "Article",
 ]

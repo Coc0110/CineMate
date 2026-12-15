@@ -8,23 +8,45 @@ import '../network/api_client.dart';
 /// Quản lý toàn bộ trạng thái ứng dụng CineMate theo mô hình `ChangeNotifier`.
 /// Kết nối trực tiếp tới FastAPI Backend (`/api/v1`) và tự động hỗ trợ chế độ Offline Demo.
 class CineMateController extends ChangeNotifier {
-  CineMateController({ApiClient? apiClient})
-      : _apiClient = apiClient ?? ApiClient();
+  CineMateController({
+    ApiClient? apiClient,
+    bool useDemoSeed = true,
+  })  : _apiClient = apiClient ?? ApiClient(),
+        _isLoading = !useDemoSeed,
+        _genres = useDemoSeed
+            ? List<GenreModel>.from(DemoSeedData.genres)
+            : <GenreModel>[],
+        _movies = useDemoSeed ? DemoSeedData.buildMovies() : <MovieModel>[],
+        _cinemas = useDemoSeed
+            ? List<CinemaModel>.from(DemoSeedData.cinemas)
+            : <CinemaModel>[],
+        _showtimes =
+            useDemoSeed ? DemoSeedData.buildShowtimes() : <ShowtimeModel>[],
+        _allReviews =
+            useDemoSeed ? DemoSeedData.buildReviews() : <ReviewModel>[],
+        _articles =
+            useDemoSeed ? DemoSeedData.buildArticles() : <ArticleModel>[],
+        _myBookings = useDemoSeed
+            ? DemoSeedData.buildDemoBookings(DemoSeedData.buildShowtimes())
+            : <BookingModel>[],
+        _watchlistIds = useDemoSeed ? <int>{6} : <int>{};
 
   final ApiClient _apiClient;
 
   ThemeMode _themeMode = ThemeMode.dark;
-  bool _isLoading = false;
+  bool _isLoading;
   bool _isBackendOnline = false;
   String? _errorMessage;
 
   UserModel? _currentUser;
-  List<GenreModel> _genres = List<GenreModel>.from(DemoSeedData.genres);
-  List<MovieModel> _movies = DemoSeedData.buildMovies();
-  List<CinemaModel> _cinemas = List<CinemaModel>.from(DemoSeedData.cinemas);
-  List<ShowtimeModel> _showtimes = DemoSeedData.buildShowtimes();
-  final List<ReviewModel> _allReviews = DemoSeedData.buildReviews();
-  final Set<int> _watchlistIds = <int>{6};
+  List<GenreModel> _genres;
+  List<MovieModel> _movies;
+  List<CinemaModel> _cinemas;
+  List<ShowtimeModel> _showtimes;
+  final List<ReviewModel> _allReviews;
+  List<ArticleModel> _articles;
+  List<BookingModel> _myBookings;
+  final Set<int> _watchlistIds;
   StatsOverviewModel? _statsOverview;
 
   // Filters
@@ -33,6 +55,8 @@ class CineMateController extends ChangeNotifier {
   String? _selectedMovieStatus;
   String _sortBy = 'rating';
   String _selectedCity = 'Tất cả';
+  String _selectedBrand = 'Tất cả';
+  DateTime? _selectedDate;
 
   // Chatbot 5-layer state
   int? _chatSessionId;
@@ -72,6 +96,13 @@ class CineMateController extends ChangeNotifier {
   String? get selectedMovieStatus => _selectedMovieStatus;
   String get sortBy => _sortBy;
   String get selectedCity => _selectedCity;
+  String get selectedBrand => _selectedBrand;
+  DateTime? get selectedDate => _selectedDate;
+  List<ArticleModel> get articles => List<ArticleModel>.unmodifiable(_articles);
+  List<BookingModel> get myBookings =>
+      List<BookingModel>.unmodifiable(_myBookings);
+  int get confirmedBookingsCount =>
+      _myBookings.where((b) => b.isConfirmed).length;
 
   bool isInWatchlist(int movieId) => _watchlistIds.contains(movieId);
 
@@ -93,6 +124,8 @@ class CineMateController extends ChangeNotifier {
       }
       if (_selectedMovieStatus != null && _selectedMovieStatus!.isNotEmpty) {
         if (m.status != _selectedMovieStatus) return false;
+      } else if (m.status == 'ended') {
+        return false;
       }
       return true;
     }).toList();
@@ -123,16 +156,36 @@ class CineMateController extends ChangeNotifier {
   }
 
   List<ShowtimeModel> showtimesForMovie(int movieId) =>
-      _showtimes.where((s) => s.movieId == movieId).toList();
+      _showtimes.where((s) => s.movieId == movieId && s.isActive).toList();
 
   List<ShowtimeModel> get filteredShowtimes {
-    if (_selectedCity == 'Tất cả') {
-      return List<ShowtimeModel>.unmodifiable(_showtimes);
-    }
-    return _showtimes
-        .where((s) =>
-            s.cinemaCity.toLowerCase().contains(_selectedCity.toLowerCase()))
-        .toList();
+    return _showtimes.where((s) {
+      if (!s.isActive) return false;
+      if (_selectedCity != 'Tất cả' &&
+          !s.cinemaCity.toLowerCase().contains(_selectedCity.toLowerCase())) {
+        return false;
+      }
+      if (_selectedBrand != 'Tất cả') {
+        final cinemaMatches = _cinemas.any(
+          (c) =>
+              c.id == s.cinemaId &&
+              c.brand.toLowerCase() == _selectedBrand.toLowerCase(),
+        );
+        if (!cinemaMatches &&
+            !s.cinemaName.toLowerCase().contains(_selectedBrand.toLowerCase())) {
+          return false;
+        }
+      }
+      if (_selectedDate != null) {
+        final local = s.startTime.toLocal();
+        if (local.year != _selectedDate!.year ||
+            local.month != _selectedDate!.month ||
+            local.day != _selectedDate!.day) {
+          return false;
+        }
+      }
+      return true;
+    }).toList();
   }
 
   List<ReviewModel> reviewsForMovie(int movieId, {bool includePending = false}) {
@@ -181,7 +234,19 @@ class CineMateController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Thử đồng bộ dữ liệu thật từ FastAPI Backend; nếu chưa chạy server thì giữ chế độ Offline Demo.
+  void setSelectedBrand(String brand) {
+    if (_selectedBrand == brand) return;
+    _selectedBrand = brand;
+    notifyListeners();
+  }
+
+  void setSelectedDate(DateTime? date) {
+    _selectedDate = date;
+    notifyListeners();
+  }
+
+  /// Thử đồng bộ toàn bộ dữ liệu thật từ FastAPI Backend;
+  /// tự động thử cả `10.0.2.2` (Android Emulator) và `127.0.0.1` (Windows/Local).
   Future<bool> refreshFromBackend({String? customBaseUrl}) async {
     if (customBaseUrl != null && customBaseUrl.trim().isNotEmpty) {
       _apiClient.setBaseUrl(customBaseUrl);
@@ -190,43 +255,96 @@ class CineMateController extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
 
+    final candidateUrls = customBaseUrl != null && customBaseUrl.trim().isNotEmpty
+        ? <String>[_apiClient.baseUrl]
+        : <String>{
+            _apiClient.baseUrl,
+            ApiConstants.emulatorBaseUrl,
+            ApiConstants.localhostBaseUrl,
+          }.toList();
+
     try {
-      await _apiClient.get(ApiConstants.health);
-      final genresJson = await _apiClient.get(ApiConstants.genres);
-      final moviesJson = await _apiClient.get(ApiConstants.movies);
-      final cinemasJson = await _apiClient.get(ApiConstants.cinemas);
-      final showtimesJson = await _apiClient.get(ApiConstants.showtimes);
+      for (final url in candidateUrls) {
+        try {
+          _apiClient.setBaseUrl(url);
+          await _apiClient.get(ApiConstants.health);
+          final genresJson = await _apiClient.get(ApiConstants.genres);
+          final moviesJson = await _apiClient.get(
+            ApiConstants.movies,
+            queryParameters: {'limit': '100'},
+          );
+          final cinemasJson = await _apiClient.get(ApiConstants.cinemas);
+          final showtimesJson = await _apiClient.get(ApiConstants.showtimes);
 
-      if (genresJson is List) {
-        _genres = genresJson
-            .whereType<Map<String, dynamic>>()
-            .map(GenreModel.fromJson)
-            .toList();
-      }
-      if (moviesJson is Map<String, dynamic> && moviesJson['items'] is List) {
-        _movies = (moviesJson['items'] as List)
-            .whereType<Map<String, dynamic>>()
-            .map(MovieModel.fromJson)
-            .toList();
-      }
-      if (cinemasJson is List) {
-        _cinemas = cinemasJson
-            .whereType<Map<String, dynamic>>()
-            .map(CinemaModel.fromJson)
-            .toList();
-      }
-      if (showtimesJson is List) {
-        _showtimes = showtimesJson
-            .whereType<Map<String, dynamic>>()
-            .map(ShowtimeModel.fromJson)
-            .toList();
-      }
+          if (genresJson is List) {
+            _genres = genresJson
+                .whereType<Map<String, dynamic>>()
+                .map(GenreModel.fromJson)
+                .toList();
+          }
+          if (moviesJson is Map<String, dynamic> && moviesJson['items'] is List) {
+            final totalMovies = (moviesJson['total'] as num?)?.toInt() ?? 0;
+            final allMovies = (moviesJson['items'] as List)
+                .whereType<Map<String, dynamic>>()
+                .map(MovieModel.fromJson)
+                .toList();
+            while (allMovies.length < totalMovies) {
+              final nextPage = await _apiClient.get(
+                ApiConstants.movies,
+                queryParameters: {
+                  'limit': '100',
+                  'offset': '${allMovies.length}',
+                },
+              );
+              if (nextPage is! Map<String, dynamic> ||
+                  nextPage['items'] is! List) {
+                break;
+              }
+              final nextItems = (nextPage['items'] as List)
+                  .whereType<Map<String, dynamic>>()
+                  .map(MovieModel.fromJson)
+                  .toList();
+              if (nextItems.isEmpty) break;
+              allMovies.addAll(nextItems);
+            }
+            _movies = allMovies;
+          }
+          if (cinemasJson is List) {
+            _cinemas = cinemasJson
+                .whereType<Map<String, dynamic>>()
+                .map(CinemaModel.fromJson)
+                .toList();
+          }
+          if (showtimesJson is List) {
+            _showtimes = showtimesJson
+                .whereType<Map<String, dynamic>>()
+                .map(ShowtimeModel.fromJson)
+                .toList();
+          }
 
-      _isBackendOnline = true;
-      await _syncUserDataIfSignedIn();
-      return true;
-    } catch (_) {
+          try {
+            final articlesJson = await _apiClient.get(ApiConstants.articles);
+            if (articlesJson is Map<String, dynamic> &&
+                articlesJson['items'] is List) {
+              _articles = (articlesJson['items'] as List)
+                  .whereType<Map<String, dynamic>>()
+                  .map(ArticleModel.fromJson)
+                  .toList();
+            }
+          } catch (_) {
+            // Giữ danh sách bài viết local nếu backend chưa có bản ghi.
+          }
+
+          _isBackendOnline = true;
+          await _syncUserDataIfSignedIn();
+          return true;
+        } catch (_) {
+          // Thử URL ứng viên tiếp theo.
+        }
+      }
       _isBackendOnline = false;
+      _errorMessage =
+          'Chưa kết nối được FastAPI Backend (${_apiClient.baseUrl}).';
       return false;
     } finally {
       _isLoading = false;
@@ -246,6 +364,13 @@ class CineMateController extends ChangeNotifier {
                 .whereType<Map<String, dynamic>>()
                 .map((e) => (e['id'] as num).toInt()),
           );
+      }
+      final bookingsJson = await _apiClient.get(ApiConstants.myBookings);
+      if (bookingsJson is List) {
+        _myBookings = bookingsJson
+            .whereType<Map<String, dynamic>>()
+            .map(BookingModel.fromJson)
+            .toList();
       }
       if (_currentUser!.isAdmin) {
         final statsJson = await _apiClient.get(ApiConstants.statsOverview);
@@ -628,6 +753,190 @@ class CineMateController extends ChangeNotifier {
     } finally {
       _isChatSending = false;
       notifyListeners();
+    }
+  }
+
+  /// Lấy sơ đồ ghế cho một suất chiếu (từ FastAPI Backend hoặc Demo Fallback).
+  Future<SeatMapModel> fetchSeatMap(ShowtimeModel showtime) async {
+    if (_isBackendOnline) {
+      try {
+        final data =
+            await _apiClient.get(ApiConstants.showtimeSeats(showtime.id));
+        if (data is Map<String, dynamic>) {
+          return SeatMapModel.fromJson(data);
+        }
+      } catch (_) {
+        // Fallback sang dữ liệu demo cục bộ.
+      }
+    }
+    final localBooked = _myBookings
+        .where((b) => b.showtimeId == showtime.id && b.isConfirmed)
+        .expand((b) => b.seats)
+        .map((s) => s.toUpperCase())
+        .toSet();
+    return DemoSeedData.buildDemoSeatMap(showtime, localBooked);
+  }
+
+  /// Đặt vé xem phim + combo + voucher; trả về `(booking, errorMessage)`.
+  Future<({BookingModel? booking, String? error})> createBooking({
+    required ShowtimeModel showtime,
+    required SeatMapModel seatMap,
+    required List<String> seats,
+    required Map<String, int> comboQuantities,
+    String? voucherCode,
+    required String paymentMethod,
+  }) async {
+    if (seats.isEmpty) {
+      return (booking: null, error: 'Vui lòng chọn ít nhất 1 ghế.');
+    }
+
+    final comboList = comboQuantities.entries
+        .where((e) => e.value > 0)
+        .map((e) => {'id': e.key, 'qty': e.value})
+        .toList();
+
+    if (_isBackendOnline && _apiClient.accessToken != null) {
+      try {
+        final res = await _apiClient.post(
+          ApiConstants.bookings,
+          body: {
+            'showtime_id': showtime.id,
+            'seats': seats,
+            'combos': comboList,
+            if (voucherCode != null && voucherCode.trim().isNotEmpty)
+              'voucher_code': voucherCode.trim().toUpperCase(),
+            'payment_method': paymentMethod,
+          },
+        );
+        if (res is Map<String, dynamic>) {
+          final created = BookingModel.fromJson(res);
+          _myBookings.insert(0, created);
+          notifyListeners();
+          return (booking: created, error: null);
+        }
+      } on ApiException catch (e) {
+        if (e.statusCode != null) {
+          return (booking: null, error: e.message);
+        }
+      }
+    }
+
+    // Offline Demo Mode / Quick Demo User: tính tiền chuẩn xác & lưu vào danh sách vé local.
+    final normalizedSeats = seats.map((s) => s.trim().toUpperCase()).toList();
+    double ticketTotal = 0.0;
+    for (final s in normalizedSeats) {
+      ticketTotal += seatMap.priceForSeat(s);
+    }
+
+    final bookedCombos = <BookedComboItem>[];
+    double comboTotal = 0.0;
+    for (final entry in comboQuantities.entries) {
+      if (entry.value <= 0) continue;
+      final combo = seatMap.combos.firstWhere(
+        (c) => c.id == entry.key,
+        orElse: () => DemoSeedData.demoCombos.first,
+      );
+      comboTotal += combo.price * entry.value;
+      bookedCombos.add(
+        BookedComboItem(
+          id: combo.id,
+          name: combo.name,
+          qty: entry.value,
+          price: combo.price,
+        ),
+      );
+    }
+
+    final subtotal = ticketTotal + comboTotal;
+    String? appliedCode;
+    double discount = 0.0;
+    if (voucherCode != null && voucherCode.trim().isNotEmpty) {
+      final upper = voucherCode.trim().toUpperCase();
+      final match = seatMap.vouchers.where((v) => v.code == upper);
+      if (match.isEmpty) {
+        return (
+          booking: null,
+          error: 'Mã giảm giá "$upper" không hợp lệ hoặc đã hết hạn.',
+        );
+      }
+      appliedCode = match.first.code;
+      discount = (subtotal * match.first.discountPercent / 100.0).roundToDouble();
+    }
+
+    final total = (subtotal - discount).clamp(0.0, double.infinity);
+    final movie = _movies.where((m) => m.id == showtime.movieId).firstOrNull;
+    final codeSuffix =
+        (DateTime.now().millisecondsSinceEpoch % 900000 + 100000).toString();
+
+    final created = BookingModel(
+      id: DateTime.now().millisecondsSinceEpoch,
+      bookingCode: 'CM-$codeSuffix',
+      showtimeId: showtime.id,
+      movieId: showtime.movieId,
+      movieTitle: showtime.movieTitle,
+      moviePosterUrl: movie?.posterUrl,
+      cinemaName: showtime.cinemaName,
+      theaterName: showtime.theaterName,
+      startTime: showtime.startTime,
+      languageFormat: showtime.languageFormat,
+      seats: normalizedSeats,
+      combos: bookedCombos,
+      voucherCode: appliedCode,
+      discountAmount: discount,
+      totalAmount: total,
+      paymentMethod: paymentMethod,
+      status: 'confirmed',
+      createdAt: DateTime.now(),
+    );
+    _myBookings.insert(0, created);
+    notifyListeners();
+    return (booking: created, error: null);
+  }
+
+  /// Hủy vé đã đặt và trả ghế về lại sơ đồ phòng chiếu.
+  Future<String?> cancelBooking(int bookingId) async {
+    final idx = _myBookings.indexWhere((b) => b.id == bookingId);
+    if (idx == -1) return 'Không tìm thấy vé.';
+
+    if (_isBackendOnline && _apiClient.accessToken != null) {
+      try {
+        final res =
+            await _apiClient.post(ApiConstants.cancelBooking(bookingId));
+        if (res is Map<String, dynamic>) {
+          _myBookings[idx] = BookingModel.fromJson(res);
+          notifyListeners();
+          return null;
+        }
+      } on ApiException catch (e) {
+        if (e.statusCode != null) {
+          return e.message;
+        }
+      }
+    }
+
+    _myBookings[idx] = _myBookings[idx].copyWith(status: 'cancelled');
+    notifyListeners();
+    return null;
+  }
+
+  /// Tăng lượt đọc bài viết khi người dùng mở xem chi tiết.
+  Future<void> incrementArticleView(int articleId) async {
+    final idx = _articles.indexWhere((a) => a.id == articleId);
+    if (idx != -1) {
+      _articles[idx] =
+          _articles[idx].copyWith(viewCount: _articles[idx].viewCount + 1);
+      notifyListeners();
+    }
+    if (_isBackendOnline) {
+      try {
+        final res = await _apiClient.get(ApiConstants.articleDetail(articleId));
+        if (res is Map<String, dynamic> && idx != -1) {
+          _articles[idx] = ArticleModel.fromJson(res);
+          notifyListeners();
+        }
+      } catch (_) {
+        // Bỏ qua lỗi mạng phụ.
+      }
     }
   }
 }
