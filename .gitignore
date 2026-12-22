@@ -8,6 +8,7 @@ Thumbs.db
 
 # Environment & Secrets
 .env
+.env.jira
 .env.local
 .env.*.local
 *.pem

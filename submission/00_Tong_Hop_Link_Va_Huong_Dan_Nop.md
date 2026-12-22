@@ -12,11 +12,12 @@
 
 | Thư mục | Tệp đã đồng bộ & Đính kèm | Ghi chú |
 |---|---|---|
-| `01_Bao_Cao_Word_PDF/` | `Bao_Cao_Giua_Ky_CineMate.docx` & `.pdf`<br>`Ho_So_Goc_Tren_Lop/D01_Tôn chỉ dự án_CineMate.docx`<br>`Ho_So_Goc_Tren_Lop/D02_Phát Biểu Phạm Vi Dự Án_CineMate.docx` | Báo cáo 04 Chương đã hợp nhất ngân sách về chuẩn `14,540,000 VNĐ` Cost Baseline (`15,994,000 VNĐ` gồm dự phòng 10%); giữ nguyên 02 file gốc trên lớp để tham chiếu. |
-| `02_Slide_Thuyet_Trinh/` | `Slide_Bao_Cao_CineMate.pptx` & `.pdf` | 16 slides đồng bộ 100% số liệu Nhóm Humans, 45 nút AON, EVM 10/12 (`PV 6.72tr`, `EV 8.60tr`, `AC 8.72tr`, `CPI 0.986`, `SPI 1.279`). |
-| `03_WBS_TienDo_ChiPhi_EVM/` | `CineMate_WBS_CPM_Gantt_EVM.xlsx` *(Workbook hợp nhất công thức sống)*<br>`WBS_Du_An_CineMate_8Sprint_Optimized.xlsx` *(bản gốc trên lớp)*<br>`AON_CPM_LichTrinh_CineMate_8Sprint.xlsx` *(bản gốc trên lớp)*<br>`Ho_So_Excel_Bo_Tro/` (`PERT`, `QLRR`, `QLMS`, `QA_TestCases_Pareto`) | Đầy đủ WBS 8 Sprint (546h), RACI, Truyền tới/Quay lui 45 nút (`43d` vs `37d`), Gantt 43 ngày, Cost Baseline `14.54tr` & EVM tại `10/12/2026`. |
+| `01_Bao_Cao_Word_PDF/` | `Bao_Cao_Giua_Ky_CineMate.docx` & `.pdf`<br>`Ho_So_Goc_Tren_Lop/D01_Tôn chỉ dự án_CineMate.docx`<br>`Ho_So_Goc_Tren_Lop/D02_Phát Biểu Phạm Vi Dự Án_CineMate.docx` | Báo cáo 04 Chương đã hợp nhất ngân sách theo đơn giá `75,000 VNĐ/h` — Cost Baseline `41,840,000 VNĐ` (`46,024,000 VNĐ` gồm dự phòng 10%). |
+| `02_Slide_Thuyet_Trinh/` | `Slide_Bao_Cao_CineMate.pptx` & `.pdf` | 16 slides đồng bộ 100% số liệu Nhóm Humans, 45 nút AON, EVM 10/12 (`PV 19.92tr`, `EV 25.31tr`, `AC 25.67tr`, `CPI 0.986`, `SPI 1.270`). |
+| `03_WBS_TienDo_ChiPhi_EVM/` | `CineMate_WBS_CPM_Gantt_EVM.xlsx` *(Workbook hợp nhất công thức sống)*<br>`WBS_Du_An_CineMate_8Sprint_Optimized.xlsx` *(đã nâng 75k/h)*<br>`AON_CPM_LichTrinh_CineMate_8Sprint.xlsx` *(bản gốc trên lớp)*<br>`Ho_So_Excel_Bo_Tro/` (`PERT`, `QLRR`, `QLMS`, `QA_TestCases_Pareto`) | Đầy đủ WBS 8 Sprint (546h × 75k/h), RACI, Truyền tới/Quay lui 45 nút (`43d` vs `37d`), Gantt 43 ngày, Cost Baseline `41.84tr` & EVM tại `10/12/2026`. |
 | `04_Duong_Gang_Truyen_Toi_Quay_Lui/` | `CPM_Network_Forward_Backward.png` & `.pdf`<br>`Gantt_Chart_v1_vs_v2.png`<br>`EVM_SCurve_CPI_SPI.png`<br>`SoDo_Mang_AON_CineMate_8Sprint.html`<br>`Lịch công việc - CineMate.jpg` | Bao gồm cả sơ đồ 300 DPI mới nhất (thêm Đường ngắn nhất `37 ngày` & Reporting Day `10/12`) và sơ đồ HTML/JPG trên lớp. |
 | `05_Tai_Lieu_Phan_Mem_UML_DB_UIUX/` | `Tai_Lieu_Phan_Tich_Thiet_Ke_CineMate.docx` & `.pdf`<br>`Kich_Ban_Demo_San_Pham.md`<br>`diagrams/` (`System_Architecture`, `ERD_15_Tables`, `UML_UseCase`, `UML_Sequence`) | SRS, UML, CSDL PostgreSQL 16 (13→15 bảng 3NF), UI/UX Cinema Dark & kịch bản Demo 5 phút. |
+| `06_Lab06_Quan_Ly_Nhan_Su/` | `Lab06_NhomHumans.xlsx` & `.docx` / `.pdf` | Lab Bài 6: Hiến chương, Sơ đồ tổ chức, Tuckman, Ma trận kỹ năng, RACI, Cân đối tài nguyên T1–T10 & Xử lý tình huống 1:1. |
 
 ---
 
