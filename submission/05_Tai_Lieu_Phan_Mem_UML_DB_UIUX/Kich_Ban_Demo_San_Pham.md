@@ -38,4 +38,4 @@ Mở trên Android Emulator (`Medium_Phone_API_37.0`) hoặc file `mobile/build/
 
 ## Bước 4 (Phút 4:00 – 5:00): Đối chiếu Jira (`CIN`), GitHub & Kết luận EVM Giữa kỳ
 1. Mở [Jira CIN](https://hoangtrunganh.atlassian.net/jira/software/c/projects/CIN/boards/7) và [GitHub Coc0110/CineMate](https://github.com/Coc0110/CineMate).
-2. Chốt số liệu Reporting Day `10/12/2026` (Ngày 19/43): Cost Baseline `14,540,000 VNĐ`, `PV = 6,722,000đ (46.2%)`, `EV = 8,599,000đ (59.1% — vượt ≥50%)`, `AC = 8,719,000đ`, `CPI = 0.986`, `SPI = 1.279`, `4/37 việc trễ (1.1, 3.2, 4.2, 4.3)`, dự kiến Go-Live đúng hạn `14/01/2027`.
+2. Chốt số liệu Reporting Day `10/12/2026` (Ngày 19/43, đơn giá `75,000 VNĐ/h`): Cost Baseline `41,840,000 VNĐ`, `PV = 19,922,000đ (47.6%)`, `EV = 25,309,000đ (60.5% — vượt ≥50%)`, `AC = 25,669,000đ`, `CPI = 0.986`, `SPI = 1.270`, `4/37 việc trễ (1.1, 3.2, 4.2, 4.3)`, dự kiến Go-Live đúng hạn `14/01/2027`.
